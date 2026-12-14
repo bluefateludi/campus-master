@@ -1,0 +1,6 @@
+/* pages/index/search/search.wxss */
+em {
+	font-size: .36rem;
+	font-weight: bold;
+	color: red;
+}

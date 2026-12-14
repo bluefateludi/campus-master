@@ -1,0 +1,25 @@
+<!--pages/index/search/search.wxml-->
+<van-notify id="van-notify" />
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <!-- <view class='cuIcon-emojifill text-orange'></view> -->
+  <view class='gray-text'>加载中...</view>
+</view>
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+	<view slot="content">搜索结果</view>
+</cu-custom>
+<view class="cu-card article no-card" style="margin-bottom: 1px;" wx:for="{{list}}" wx:key="{{index}}" bindtap="gotoPassage" data-id="{{item.id}}">
+			<view class="cu-item shadow">
+				<view class="title">
+					<view class="text-cut">{{item.title}}</view>
+				</view>
+				<view class="content">
+					<image wx:if="{{item.pic!=null}}" src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.pic}}" mode="aspectFill"></image>
+					<view class="desc">
+						<view class="text-content"><rich-text nodes="{{item.summary}}"></rich-text></view>
+						<view>
+							<view class="cu-tag bg-blue light sm round">{{item.createTime}}</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>

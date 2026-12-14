@@ -1,0 +1,30 @@
+<!--pages/life/add/add.wxml-->
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+	<view slot="content">失物</view>
+</cu-custom>
+<van-notify id="van-notify" />
+<form bindsubmit="submit">
+	<van-field model:value="{{ name }}" label="物品" type="textarea" placeholder="简要描述物品" autosize title-width="4em" border="{{ false }}" />
+	<van-field model:value="{{ place }}" label="地点描述" type="textarea" placeholder="丢失/拾取大致地点" autosize title-width="4em" border="{{ false }}" />
+	<view class="cu-form-group">
+    <view class="title">物品实拍图</view>
+    <van-uploader 
+    file-list="{{ fileList }}" 
+    max-count="1" 
+    use-before-read 
+    bind:before-read="beforeRead" 
+    bind:after-read="afterRead" 
+    bind:delete="deleteImg"
+		/>
+  </view>
+	<van-cell model:value="{{ message }}" title="物品状态"title-width="5em" >
+		<van-radio-group value="{{ radio }}" bind:change="onChange" direction="horizontal">
+			<van-radio name="1">丢失</van-radio>
+			<van-radio name="0">拾取</van-radio>
+		</van-radio-group>
+	</van-cell>
+
+	<view class="padding flex flex-direction">
+		<button class="cu-btn bg-black margin-tb-sm lg" role="button" form-type="submit">确认发布</button>
+	</view>
+</form>

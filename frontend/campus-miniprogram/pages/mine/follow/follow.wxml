@@ -1,0 +1,23 @@
+<!--pages/mine/follow/follow.wxml-->
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <view class='gray-text'>加载中...</view>
+</view>
+<van-notify id="van-notify" />
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content">粉丝列表</view>
+</cu-custom>
+<view class="cu-list menu-avatar">
+	<view class="cu-item " wx:for="{{userList}}" wx:key="{{index}}">
+      <view class="cu-avatar radius lg" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.icon}});background-color: #d2691e00;"
+			bindtap="gotoShow" data-id="{{item.id}}"
+			></view>
+      <view class="content">
+        <view class="text-blue">
+          <text class="text-cut">{{item.name}}</text>
+        </view>
+        <view class="text-gray text-sm flex">
+          <text class="text-cut">等级：{{item.level}}</text>
+        </view>
+      </view>
+    </view>
+</view>

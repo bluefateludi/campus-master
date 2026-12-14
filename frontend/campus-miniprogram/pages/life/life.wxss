@@ -1,0 +1,17 @@
+/* pages/life/life.wxss */
+.UCenter-bg {
+	background-image: url(https://fileapi.wechat.copyctrl.top/demo3.png);
+	/* background-color: beige; */
+  background-size: cover;
+  height: 450rpx;
+  display: flex;
+  justify-content: center;
+  padding-top: 40rpx;
+  overflow: hidden;
+  position: relative;
+  flex-direction: column;
+  align-items: left;
+  color: #fff;
+  font-weight: 300;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+}

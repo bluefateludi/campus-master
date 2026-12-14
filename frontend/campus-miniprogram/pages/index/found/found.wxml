@@ -1,0 +1,296 @@
+<!--pages/index/shop/shop.wxml-->
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <!-- <view class='cuIcon-emojifill text-orange'></view> -->
+  <view class='gray-text'>加载中...</view>
+</view>
+<van-notify id="van-notify" />
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+	<view slot="backText">返回</view>
+	<view slot="content">
+		<text>失物中心</text>
+	</view>
+</cu-custom>
+<van-tabs animated color="black">
+	<van-tab title="拾物">
+		<view class="cu-bar bg-white solid-bottom ">
+			<view class="action">
+				<text class="cuIcon-title text-orange "></text> 拾物
+			</view>
+		</view>
+		<view class="cu-card radius">
+			<view class="cu-item radius" wx:for="{{found}}" wx:key="{{index}}">
+				<view class="flex bg-gradual-white">
+					<view class="flex-sub  radius">
+						<view class="grid col-1">
+							<view class="padding-sm margin-top">
+								<view class="padding-top-xs">
+									<text class=" text-df padding">物品：{{item.thing}}</text>
+								</view>
+								<view class="padding-top">
+									<text class=" text-df padding">拾取人：{{item.user.name}}</text>
+								</view>
+								<view class="padding-top">
+									<text class="text-df padding" selectable> 地点：{{item.place}}</text>
+								</view>
+								<view class="padding-top">
+									<text class="text-df padding" selectable> 时间：{{item.createTime}}</text>
+								</view>
+								<view wx:if="{{item.pic!=null&&item.pic!=''}}" class="padding-top">
+									<text class="text-df padding"> 配图：</text>
+									<view class="image" style="width:90px;height:90px;margin-left: 20%;">
+										<image src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.pic}}" style="width:90px;height:90px"></image>
+									</view>
+								</view>
+								<view class="padding-top" wx:if="{{item.uid!=info.id&&item.done!=1}}">
+									<text class="text-df padding" selectable> 操作：</text>
+									<button class="cu-btn bg-blue round sm" bindtap="showModal" data-target="Modal" data-item="{{item}}">申请认领</button>
+								</view>
+							</view>
+							<view class="padding-top" wx:if="{{item.done==1}}">
+								<text class=" text-df padding">领取人：{{item.guser.name}}</text>
+							</view>
+							<view class="padding-top" wx:if="{{item.done==1}}">
+								<text class=" text-df padding">领取时间：{{item.doneTime}}</text>
+							</view>
+							<view class="padding-top">
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+		<view style="height: 120rpx;"></view>
+	</van-tab>
+	<van-tab title="寻物">
+		<view class="cu-bar bg-white solid-bottom ">
+			<view class="action">
+				<text class="cuIcon-title text-green "></text> 寻物
+			</view>
+		</view>
+		<view class="cu-card radius">
+			<view class="cu-item radius" wx:for="{{lost}}" wx:key="{{index}}">
+				<view class="flex bg-gradual-white">
+					<view class="flex-sub  radius">
+						<view class="grid col-1">
+							<view class="padding-sm margin-top">
+								<view class="padding-top-xs">
+									<text class=" text-df padding">物品：{{item.thing}}</text>
+								</view>
+								<view class="padding-top">
+									<text class=" text-df padding">丢失者：{{item.user.name}}</text>
+								</view>
+								<view class="padding-top">
+									<text class="text-df padding" selectable> 地点：{{item.place}}</text>
+								</view>
+								<view class="padding-top">
+									<text class="text-df padding" selectable> 时间：{{item.createTime}}</text>
+								</view>
+								<view wx:if="{{item.pic!=null&&item.pic!=''}}" class="padding-top">
+									<text class="text-df padding"> 配图：</text>
+									<view class="image" style="width:90px;height:90px;margin-left: 20%;">
+										<image src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.pic}}" style="width:90px;height:90px"></image>
+									</view>
+								</view>
+								<view class="padding-top" wx:if="{{item.uid!=info.id&&item.done==0}}">
+									<text class="text-df padding" selectable> 操作：</text>
+									<button class="cu-btn bg-blue round sm" bindtap="showModal" data-target="Modal2" data-item="{{item}}">联系失主</button>
+								</view>
+								<view class="padding-top" wx:if="{{item.done==1}}">
+									<text class=" text-df padding">拾取人：{{item.guser.name}}</text>
+								</view>
+								<view class="padding-top" wx:if="{{item.done==1}}">
+									<text class=" text-df padding">领取时间：{{item.doneTime}}</text>
+								</view>
+								<view class="padding-top">
+								</view>
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+		<view style="height: 120rpx;"></view>
+	</van-tab>
+	<van-tab title="我的">
+		<view class="cu-bar bg-white solid-bottom">
+			<view class="action">
+				<text class="cuIcon-title text-blue "></text> 我的
+			</view>
+			<view class="action">
+				<button class="cu-btn bg-green shadow" bindtap="gotoadd">发布</button>
+			</view>
+		</view>
+		<view class="cu-card radius">
+			<view class="cu-item radius" wx:for="{{mine}}" wx:key="{{index}}">
+				<view class="flex bg-gradual-white" wx:if="{{item.type==0}}">
+					<view class="flex-sub  radius">
+						<view class="grid col-1">
+							<view class="padding-sm margin-top">
+								<view class="padding-top-xs">
+									<text class=" text-df padding">物品：{{item.thing}}</text>
+								</view>
+								<view class="padding-top">
+									<text class=" text-df padding">拾取人：{{item.user.name}}</text>
+								</view>
+								<view class="padding-top">
+									<text class="text-df padding" selectable> 地点：{{item.place}}</text>
+								</view>
+								<view class="padding-top">
+									<text class="text-df padding" selectable> 时间：{{item.createTime}}</text>
+								</view>
+								<view wx:if="{{item.pic!=null&&item.pic!=''}}" class="padding-top">
+									<text class="text-df padding"> 配图：</text>
+									<view class="image" style="width:90px;height:90px;margin-left: 20%;">
+										<image src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.pic}}" style="width:90px;height:90px"></image>
+									</view>
+								</view>
+								<view class="padding-top" wx:if="{{item.done==0}}">
+									<text class="text-df padding" selectable> 操作：</text>
+									<button class="cu-btn bg-blue round sm" bindtap="showModal2" data-target="Modal3" data-item="{{item}}">审核认领</button>
+									<button class="cu-btn round sm bg-red" style="margin-left: 5%;" bindtap="delete" data-id="{{item.id}}">删除</button>
+								</view>
+								<view class="padding-top" wx:if="{{item.done==1}}">
+									<text class=" text-df padding">领取人：{{item.user.name}}</text>
+								</view>
+								<view class="padding-top" wx:if="{{item.done==1}}">
+									<text class=" text-df padding">领取时间：{{item.doneTime}}</text>
+								</view>
+								<view class="padding-top">
+								</view>
+							</view>
+						</view>
+					</view>
+				</view>
+				<view class="flex bg-gradual-white" wx:if="{{item.type==1}}">
+					<view class="flex-sub  radius">
+						<view class="grid col-1">
+							<view class="padding-sm margin-top">
+								<view class="padding-top-xs">
+									<text class=" text-df padding">物品：{{item.thing}}</text>
+								</view>
+								<view class="padding-top">
+									<text class="text-df padding" selectable> 丢失地点：{{item.place}}</text>
+								</view>
+								<view class="padding-top">
+									<text class="text-df padding" selectable> 时间：{{item.createTime}}</text>
+								</view>
+								<view wx:if="{{item.pic!=null&&item.pic!=''}}" class="padding-top">
+									<text class="text-df padding"> 配图：</text>
+									<view class="image" style="width:90px;height:90px;margin-left: 20%;">
+										<image src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.pic}}" style="width:90px;height:90px"></image>
+									</view>
+								</view>
+								<view class="padding-top" wx:if="{{item.done==0}}">
+									<text class="text-df padding" selectable> 操作：</text>
+									<button class="cu-btn bg-blue round sm" bindtap="showModal2" data-target="Modal4" data-item="{{item}}">找回通知</button>
+									<button class="cu-btn round sm bg-red" style="margin-left: 5%;" bindtap="delete" data-id="{{item.id}}">删除</button>
+								</view>
+								<view class="padding-top" wx:if="{{item.done==1}}">
+									<text class=" text-df padding">拾取人：{{item.guser.name}}</text>
+								</view>
+								<view class="padding-top" wx:if="{{item.done==1}}">
+									<text class=" text-df padding">领取时间：{{item.doneTime}}</text>
+								</view>
+								<view class="padding-top">
+								</view>
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+		<view style="height: 120rpx;"></view>
+	</van-tab>
+</van-tabs>
+<view class="cu-modal {{modalName=='Modal'?'show':''}}">
+	<view class="cu-dialog">
+		<view class="cu-bar bg-white justify-end">
+			<view class="content">申请认领</view>
+			<view class="action" bindtap="hideModal">
+				<text class="cuIcon-close text-red"></text>
+			</view>
+		</view>
+		<form>
+			<view class="cu-form-group" style="background-color: #f5f5f500;">
+				<van-field model:value="{{ message }}" label="申请描述"  placeholder="描述失物，看是否匹配" autosize title-width="4em" border="{{ false }}" />
+			</view>
+		</form>
+		<view class="cu-form-group" style="float: right; background-color: #f5f5f500;">
+			<view class="padding flex flex-direction">
+				<button class="cu-btn bg-blue lg" bindtap="get1">认领</button>
+			</view>
+		</view>
+	</view>
+</view>
+<view class="cu-modal {{modalName=='Modal2'?'show':''}}">
+	<view class="cu-dialog">
+		<view class="cu-bar bg-white justify-end">
+			<view class="content">告知失主</view>
+			<view class="action" bindtap="hideModal">
+				<text class="cuIcon-close text-red"></text>
+			</view>
+		</view>
+		<form>
+			<view class="cu-form-group" style="background-color: #f5f5f500;">
+				<van-field model:value="{{ message }}" label="告知失主"  placeholder="告知失主拾取到的物品及时联系沟通" autosize title-width="4em" border="{{ false }}" />
+			</view>
+		</form>
+		<view class="cu-form-group" style="float: right; background-color: #f5f5f500;">
+			<view class="padding flex flex-direction">
+				<button class="cu-btn bg-blue lg" bindtap="get2">通知</button>
+			</view>
+		</view>
+	</view>
+</view>
+<view class="cu-modal {{modalName=='Modal3'?'show':''}}">
+	<view class="cu-dialog">
+		<view class="cu-bar bg-white justify-end">
+			<view class="content">选择适配的失主</view>
+			<view class="action" bindtap="hideModal">
+				<text class="cuIcon-close text-red"></text>
+			</view>
+		</view>
+		<view wx:if="{{list.length==0}}" style="margin-top: 10px;">
+			暂无认领申请
+		</view>
+		<form>
+			<view wx:if="{{list.length>0}}" class="cu-form-group" style="background-color: #f5f5f500;">
+				<van-radio-group value="{{ radio }}" bind:change="onChange">
+					<van-radio wx:for="{{list}}" wx:key="{{index}}" name="{{item.user.id}}" checked-color="red"><text>申请人：{{item.user.name}}
+							失物描述：{{item.body}}</text></van-radio>
+				</van-radio-group>
+			</view>
+		</form>
+		<view class="cu-form-group" wx:if="{{list.length!=0}}" style="float: right; background-color: #f5f5f500;">
+			<view class="padding flex flex-direction">
+				<button class="cu-btn bg-blue lg" bindtap="finish">归还失物</button>
+			</view>
+		</view>
+	</view>
+</view>
+<view class="cu-modal {{modalName=='Modal4'?'show':''}}">
+	<view class="cu-dialog">
+		<view class="cu-bar bg-white justify-end">
+			<view class="content">找回通知</view>
+			<view class="action" bindtap="hideModal">
+				<text class="cuIcon-close text-red"></text>
+			</view>
+		</view>
+		<view wx:if="{{list.length==0}}" style="margin-top: 10px;">
+			暂无拾取通知
+		</view>
+		<form>
+			<view wx:if="{{list.length>0}}" class="cu-form-group" style="background-color: #f5f5f500;">
+				<van-radio-group value="{{ radio }}" bind:change="onChange">
+					<van-radio wx:for="{{list}}" wx:key="{{index}}" name="{{item.user.id}}" checked-color="red"><text>拾取人：{{item.user.name}}
+							失物描述：{{item.body}}</text></van-radio>
+				</van-radio-group>
+			</view>
+		</form>
+		<view class="cu-form-group" wx:if="{{list.length!=0}}" style="float: right; background-color: #f5f5f500;">
+			<view class="padding flex flex-direction">
+				<button class="cu-btn bg-blue lg" bindtap="finish">认领</button>
+			</view>
+		</view>
+	</view>
+</view>

@@ -1,0 +1,6 @@
+/* pages/index/shop/shop.wxss */
+.text-show {
+  font-size: 28rpx;
+  color: #888;
+  overflow: hidden;
+}

@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.copyctrl.mapper.CampFoundMapper">
+  <resultMap id="BaseResultMap" type="com.copyctrl.model.CampFound">
+    <id column="id" jdbcType="INTEGER" property="id" />
+    <result column="thing" jdbcType="VARCHAR" property="thing" />
+    <result column="place" jdbcType="VARCHAR" property="place" />
+    <result column="uid" jdbcType="INTEGER" property="uid" />
+    <result column="done" jdbcType="INTEGER" property="done" />
+    <result column="gid" jdbcType="INTEGER" property="gid" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="done_time" jdbcType="TIMESTAMP" property="doneTime" />
+    <result column="type" jdbcType="INTEGER" property="type" />
+    <result column="pic" jdbcType="VARCHAR" property="pic" />
+  </resultMap>
+  <sql id="Example_Where_Clause">
+    <where>
+      <foreach collection="oredCriteria" item="criteria" separator="or">
+        <if test="criteria.valid">
+          <trim prefix="(" prefixOverrides="and" suffix=")">
+            <foreach collection="criteria.criteria" item="criterion">
+              <choose>
+                <when test="criterion.noValue">
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue">
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue">
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue">
+                  and ${criterion.condition}
+                  <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Update_By_Example_Where_Clause">
+    <where>
+      <foreach collection="example.oredCriteria" item="criteria" separator="or">
+        <if test="criteria.valid">
+          <trim prefix="(" prefixOverrides="and" suffix=")">
+            <foreach collection="criteria.criteria" item="criterion">
+              <choose>
+                <when test="criterion.noValue">
+                  and ${criterion.condition}
+                </when>
+                <when test="criterion.singleValue">
+                  and ${criterion.condition} #{criterion.value}
+                </when>
+                <when test="criterion.betweenValue">
+                  and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                </when>
+                <when test="criterion.listValue">
+                  and ${criterion.condition}
+                  <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                    #{listItem}
+                  </foreach>
+                </when>
+              </choose>
+            </foreach>
+          </trim>
+        </if>
+      </foreach>
+    </where>
+  </sql>
+  <sql id="Base_Column_List">
+    id, thing, place, uid, done, gid, create_time, done_time, type, pic
+  </sql>
+  <select id="selectByExample" parameterType="com.copyctrl.model.CampFoundExample" resultMap="BaseResultMap">
+    select
+    <if test="distinct">
+      distinct
+    </if>
+    <include refid="Base_Column_List" />
+    from camp_found
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+    <if test="orderByClause != null">
+      order by ${orderByClause}
+    </if>
+  </select>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from camp_found
+    where id = #{id,jdbcType=INTEGER}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+    delete from camp_found
+    where id = #{id,jdbcType=INTEGER}
+  </delete>
+  <delete id="deleteByExample" parameterType="com.copyctrl.model.CampFoundExample">
+    delete from camp_found
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+  </delete>
+  <insert id="insert" parameterType="com.copyctrl.model.CampFound">
+    <selectKey keyProperty="id" order="AFTER" resultType="java.lang.Integer">
+      SELECT LAST_INSERT_ID()
+    </selectKey>
+    insert into camp_found (thing, place, uid, 
+      done, gid, create_time, 
+      done_time, type, pic
+      )
+    values (#{thing,jdbcType=VARCHAR}, #{place,jdbcType=VARCHAR}, #{uid,jdbcType=INTEGER}, 
+      #{done,jdbcType=INTEGER}, #{gid,jdbcType=INTEGER}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{doneTime,jdbcType=TIMESTAMP}, #{type,jdbcType=INTEGER}, #{pic,jdbcType=VARCHAR}
+      )
+  </insert>
+  <insert id="insertSelective" parameterType="com.copyctrl.model.CampFound">
+    <selectKey keyProperty="id" order="AFTER" resultType="java.lang.Integer">
+      SELECT LAST_INSERT_ID()
+    </selectKey>
+    insert into camp_found
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="thing != null">
+        thing,
+      </if>
+      <if test="place != null">
+        place,
+      </if>
+      <if test="uid != null">
+        uid,
+      </if>
+      <if test="done != null">
+        done,
+      </if>
+      <if test="gid != null">
+        gid,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="doneTime != null">
+        done_time,
+      </if>
+      <if test="type != null">
+        type,
+      </if>
+      <if test="pic != null">
+        pic,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="thing != null">
+        #{thing,jdbcType=VARCHAR},
+      </if>
+      <if test="place != null">
+        #{place,jdbcType=VARCHAR},
+      </if>
+      <if test="uid != null">
+        #{uid,jdbcType=INTEGER},
+      </if>
+      <if test="done != null">
+        #{done,jdbcType=INTEGER},
+      </if>
+      <if test="gid != null">
+        #{gid,jdbcType=INTEGER},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="doneTime != null">
+        #{doneTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="type != null">
+        #{type,jdbcType=INTEGER},
+      </if>
+      <if test="pic != null">
+        #{pic,jdbcType=VARCHAR},
+      </if>
+    </trim>
+  </insert>
+  <select id="countByExample" parameterType="com.copyctrl.model.CampFoundExample" resultType="java.lang.Long">
+    select count(*) from camp_found
+    <if test="_parameter != null">
+      <include refid="Example_Where_Clause" />
+    </if>
+  </select>
+  <update id="updateByExampleSelective" parameterType="map">
+    update camp_found
+    <set>
+      <if test="row.id != null">
+        id = #{row.id,jdbcType=INTEGER},
+      </if>
+      <if test="row.thing != null">
+        thing = #{row.thing,jdbcType=VARCHAR},
+      </if>
+      <if test="row.place != null">
+        place = #{row.place,jdbcType=VARCHAR},
+      </if>
+      <if test="row.uid != null">
+        uid = #{row.uid,jdbcType=INTEGER},
+      </if>
+      <if test="row.done != null">
+        done = #{row.done,jdbcType=INTEGER},
+      </if>
+      <if test="row.gid != null">
+        gid = #{row.gid,jdbcType=INTEGER},
+      </if>
+      <if test="row.createTime != null">
+        create_time = #{row.createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="row.doneTime != null">
+        done_time = #{row.doneTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="row.type != null">
+        type = #{row.type,jdbcType=INTEGER},
+      </if>
+      <if test="row.pic != null">
+        pic = #{row.pic,jdbcType=VARCHAR},
+      </if>
+    </set>
+    <if test="example != null">
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByExample" parameterType="map">
+    update camp_found
+    set id = #{row.id,jdbcType=INTEGER},
+      thing = #{row.thing,jdbcType=VARCHAR},
+      place = #{row.place,jdbcType=VARCHAR},
+      uid = #{row.uid,jdbcType=INTEGER},
+      done = #{row.done,jdbcType=INTEGER},
+      gid = #{row.gid,jdbcType=INTEGER},
+      create_time = #{row.createTime,jdbcType=TIMESTAMP},
+      done_time = #{row.doneTime,jdbcType=TIMESTAMP},
+      type = #{row.type,jdbcType=INTEGER},
+      pic = #{row.pic,jdbcType=VARCHAR}
+    <if test="example != null">
+      <include refid="Update_By_Example_Where_Clause" />
+    </if>
+  </update>
+  <update id="updateByPrimaryKeySelective" parameterType="com.copyctrl.model.CampFound">
+    update camp_found
+    <set>
+      <if test="thing != null">
+        thing = #{thing,jdbcType=VARCHAR},
+      </if>
+      <if test="place != null">
+        place = #{place,jdbcType=VARCHAR},
+      </if>
+      <if test="uid != null">
+        uid = #{uid,jdbcType=INTEGER},
+      </if>
+      <if test="done != null">
+        done = #{done,jdbcType=INTEGER},
+      </if>
+      <if test="gid != null">
+        gid = #{gid,jdbcType=INTEGER},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="doneTime != null">
+        done_time = #{doneTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="type != null">
+        type = #{type,jdbcType=INTEGER},
+      </if>
+      <if test="pic != null">
+        pic = #{pic,jdbcType=VARCHAR},
+      </if>
+    </set>
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.copyctrl.model.CampFound">
+    update camp_found
+    set thing = #{thing,jdbcType=VARCHAR},
+      place = #{place,jdbcType=VARCHAR},
+      uid = #{uid,jdbcType=INTEGER},
+      done = #{done,jdbcType=INTEGER},
+      gid = #{gid,jdbcType=INTEGER},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      done_time = #{doneTime,jdbcType=TIMESTAMP},
+      type = #{type,jdbcType=INTEGER},
+      pic = #{pic,jdbcType=VARCHAR}
+    where id = #{id,jdbcType=INTEGER}
+  </update>
+</mapper>

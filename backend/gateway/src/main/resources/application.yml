@@ -1,0 +1,58 @@
+
+server:
+  port: 8000
+
+spring:
+  main:
+    web-application-type: reactive
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+    gateway:
+      routes:
+        - id: campus-portal # 路由标示，必须唯一
+          uri: lb://campusportal # 路由的目标地址
+          predicates: # 路由断言，判断请求是否符合规则
+            - Path=/portal/**
+        - id: campus-admin
+          uri: lb://campusadmin
+          predicates:
+            - Path=/admin/**
+        - id: campus-search
+          uri: lb://campussearch
+          predicates:
+            - Path=/search/**
+      default-filters:
+        - AddRequestHeader=Truth,Itcast is freaking awesome!
+
+  redis:
+    database: 0
+    port: 6379
+    host: 1.14.107.219
+    password:
+  application:
+    name: gateway
+    #配置白名单路径
+secure:
+  ignore:
+    urls:
+      - "/search/**"
+      - "/admin/**"
+      - "/doc.html"
+      - "/swagger-resources/**"
+      - "/swagger/**"
+      - "/*/v2/api-docs"
+      - "/*/*.js"
+      - "/*/*.css"
+      - "/*/*.png"
+      - "/*/*.ico"
+      - "/webjars/**"
+      - "/actuator/**"
+      - "/portal/authorization/**"
+      - "/portal/passage/**"
+      - "/portal/comment/**"
+

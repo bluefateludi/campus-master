@@ -1,0 +1,91 @@
+<!--pages/index/shop/shop.wxml-->
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <!-- <view class='cuIcon-emojifill text-orange'></view> -->
+  <view class='gray-text'>加载中...</view>
+</view>
+<van-notify id="van-notify" />
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+	<view slot="backText">返回</view>
+	<view slot="content">
+  <text>互助答疑</text>
+  </view>
+</cu-custom>
+<van-tabs animated color="black">
+	<van-tab title="所有问题">
+    <view class="cu-bar bg-white solid-bottom ">
+    <view class="action">
+      <text class="cuIcon-title text-orange "></text> 所有问题
+    </view>
+  </view>
+		<view class="cu-card dynamic no-card" wx:for="{{all}}" wx:key="{{index}}" style="margin-top: 1px;">
+      <view class="cu-item shadow">
+        <view class="cu-list menu-avatar">
+          <view class="cu-item">
+            <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
+						<view class="cu-avatar round lg"  wx:else 
+						style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.user.icon}});"></view>
+            <view class="content flex-sub">
+              <view>{{item.title}}</view>
+              <view class="text-gray text-sm flex justify-between">
+                {{item.time}}
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="text-content">
+          {{item.body}}
+        </view>
+        <view class="grid flex-sub padding-lr col-3 grid-square">
+          <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/images/{{item}});" >
+          </view>
+        </view>
+        <view class="text-gray text-sm text-right padding">
+          <text class="cuIcon-messagefill margin-lr-xs" data-item="{{item}}" bindtap="gotoans"></text>
+        </view>
+      </view>
+    </view>
+		<view style="height: 120rpx;"></view>
+	</van-tab>
+  <van-tab title="我的">
+  <view class="cu-bar bg-white solid-bottom">
+    <view class="action">
+      <text class="cuIcon-title text-blue "></text> 我发布的
+    </view>
+    <view class="action">
+      <button class="cu-btn bg-green shadow" bindtap="gotoadd" >发布</button>
+    </view>
+  </view>
+	<view class="cu-card dynamic no-card" wx:for="{{mine}}" wx:key="{{index}}" style="margin-top: 1px;">
+      <view class="cu-item shadow">
+        <view class="cu-list menu-avatar">
+          <view class="cu-item">
+            <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
+						<view class="cu-avatar round lg"  wx:else 
+						style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.user.icon}});"></view>
+            <view class="content flex-sub">
+              <view>{{item.title}}</view>
+              <view class="text-gray text-sm flex justify-between">
+                {{item.time}}
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="text-content">
+          {{item.body}}
+        </view>
+        <view class="grid flex-sub padding-lr col-3 grid-square">
+          <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/images/{{item}});" >
+          </view>
+        </view>
+        <view class="text-gray text-sm text-right padding">
+					<text class="margin-lr-xs" style="color: #39b54a;"
+				  bindtap="gotoUpdate" data-question="{{item}}"
+					>修改</text> 
+          <text class="margin-lr-xs" style="color: #F43f3b;" bindtap="delete"  data-id="{{item.id}}">删除</text> 
+					<text class="cuIcon-messagefill margin-lr-xs" data-item="{{item}}" bindtap="gotoans"></text>
+        </view>
+      </view>
+    </view>
+		<view style="height: 120rpx;"></view>
+  </van-tab>
+</van-tabs>

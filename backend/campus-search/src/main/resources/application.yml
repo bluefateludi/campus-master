@@ -1,0 +1,26 @@
+server:
+  port: 7998
+spring:
+  #application name
+  application:
+    name: campussearch
+  #nacos配置
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+  #路径配置
+  mvc:
+    servlet:
+      path: /search
+  # 数据库配置
+  datasource:
+    url: jdbc:mysql://:3306/campus?useSSL=false
+    username: #
+    password: changeme
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true

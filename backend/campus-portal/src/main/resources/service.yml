@@ -1,0 +1,53 @@
+server:
+  port: 8088
+spring:
+  main:
+    allow-circular-references: true
+  rabbitmq:
+    host: 172.17.0.1
+    port: 5672
+    virtual-host: /
+    username: jh
+    password: changeme
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  #  redis配置
+  redis:
+    host: 172.17.0.1
+    port: 6379
+    lettuce:
+      pool:
+        max-active: 10
+        max-idle: 10
+        min-idle: 1
+        time-between-eviction-runs: 10s
+  # 数据库配置
+  datasource:
+    url: jdbc:mysql://172.17.0.1:3306/campus?useSSL=false
+    username: campus
+    password: changeme
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  #application name
+  application:
+    name: campusportal
+  #nacos配置
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 172.17.0.1:8848
+  #路径配置
+  mvc:
+    servlet:
+      path: /portal
+    #日志
+logging:
+  level:
+    com.copyctrl.portal: debug
+    com.copyctrl.mapper: debug
+  pattern:
+    dateformat: MM-dd HH:mm:ss:SSS
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true

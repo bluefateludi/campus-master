@@ -1,0 +1,100 @@
+{
+	"pages": [
+		"pages/index/index",
+		"pages/message/message",
+		"pages/life/life",
+		"pages/mine/mine",
+    "pages/index/passage/passage",
+    "pages/mine/perfectinfo/perfectinfo",
+    "pages/mine/attention/attention",
+		"pages/mine/follow/follow",
+		"pages/life/add/add",
+		"pages/life/update/update",
+		"pages/life/comment/comment",
+    "pages/show/show",
+		"pages/message/chat/chat",
+		"pages/index/all/all",
+		"pages/index/search/search",
+		"pages/index/shop/shop",
+		"pages/index/shop/add/add",
+		"pages/index/question/question",
+		"pages/index/question/add/add",
+		"pages/index/announce/announce",
+		"pages/index/question/detail/detail",
+		"pages/index/friend/friend",
+		"pages/index/friend/add/add",
+		"pages/index/found/found",
+		"pages/index/found/add/add",
+    "pages/mine/adress/adress",
+		"pages/index/shop/update/update",
+		"pages/index/order/order",
+		"pages/index/question/update/update",
+    "pages/index/friend/update/update",
+    "pages/mine/detail/detail",
+    "pages/mine/about/about"
+	],
+	"window": {
+		"navigationBarBackgroundColor": "#39b54a",
+		"navigationBarTitleText": "校疫行",
+		"navigationStyle": "custom",
+		"navigationBarTextStyle": "white"
+	},
+	"sitemapLocation": "sitemap.json",
+	"usingComponents": {
+		"van-checkbox": "@vant/weapp/checkbox/index",
+		"van-checkbox-group": "@vant/weapp/checkbox-group/index",
+		"cu-custom": "/colorui/components/cu-custom",
+		"van-button": "@vant/weapp/button/index",
+		"van-tabbar": "@vant/weapp/tabbar/index",
+		"van-tabbar-item": "@vant/weapp/tabbar-item/index",
+		"van-nav-bar": "@vant/weapp/nav-bar/index",
+		"van-search": "@vant/weapp/search/index",
+		"van-icon": "@vant/weapp/icon/index",
+		"van-tab": "@vant/weapp/tab/index",
+		"van-tabs": "@vant/weapp/tabs/index",
+		"van-picker": "@vant/weapp/picker/index",
+		"van-dropdown-menu": "@vant/weapp/dropdown-menu/index",
+		"van-dropdown-item": "@vant/weapp/dropdown-item/index",
+		"van-cell": "@vant/weapp/cell/index",
+		"van-cell-group": "@vant/weapp/cell-group/index",
+		"van-sidebar": "@vant/weapp/sidebar/index",
+		"van-sidebar-item": "@vant/weapp/sidebar-item/index",
+		"van-row": "@vant/weapp/row/index",
+		"van-col": "@vant/weapp/col/index",
+    "van-divider": "@vant/weapp/divider/index",
+    "van-popup": "@vant/weapp/popup/index",
+    "van-field": "@vant/weapp/field/index",
+    "van-image": "@vant/weapp/image/index",
+    "van-uploader": "@vant/weapp/uploader/index",
+		"van-card": "@vant/weapp/card/index",
+    "van-notify": "@vant/weapp/notify/index",
+    "van-toast": "@vant/weapp/toast/index",
+    "van-index-bar": "@vant/weapp/index-bar/index",
+    "van-index-anchor": "@vant/weapp/index-anchor/index",
+    "van-grid": "@vant/weapp/grid/index",
+    "van-grid-item": "@vant/weapp/grid-item/index",
+		"van-loading": "@vant/weapp/loading/index",
+		"van-radio": "@vant/weapp/radio/index",
+    "van-radio-group": "@vant/weapp/radio-group/index",
+		"van-stepper": "@vant/weapp/stepper/index"
+	},
+	"tabBar": {
+		"custom": true,
+		"color": "#000000",
+		"selectedColor": "#000000",
+		"backgroundColor": "#000000",
+		"list": [{
+				"pagePath": "pages/index/index"
+			},
+			{
+				"pagePath": "pages/life/life"
+			},
+			{
+				"pagePath": "pages/message/message"
+			},
+			{
+				"pagePath": "pages/mine/mine"
+			}
+		]
+	}
+}

@@ -1,0 +1,88 @@
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <view class='gray-text'>加载中...</view>
+</view>
+<van-notify id="van-notify" />
+<scroll-view scroll-y class="scrollPage">
+  <view class="UCenter-bg">
+    <image wx:if="{{userInfo.icon==null}}" src="/images/logo.png" class="png" mode="widthFix" style="height: 85px;width: 85px;" bindtap="gotoShow"></image>
+    <image wx:else src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{userInfo.icon}}" class="cu-avatar round" mode="aspectFit" style="height: 85px;width: 85px; background-color: #ccc0;" bindtap="gotoShow"></image>
+    <view class="text-xl text-grey">{{userInfo.name}}
+      <text class="text-df"></text>
+    </view>
+    <view class="margin-top-sm">
+      <text class="text-grey">欢迎使用小程序</text>
+    </view>
+  </view>
+  <view class="padding flex text-center text-grey bg-white shadow-warp">
+    <view class="flex flex-sub flex-direction solid-right" bindtap="gotoattention">
+      <view class="text-xxl text-orange">{{count.attention}}</view>
+      <view class="margin-top-sm">
+        <text class="cuIcon-attentionfill" url="/pages/mine/attention/attention"></text> 关注
+      </view>
+    </view>
+    <view class="flex flex-sub flex-direction solid-right" bindtap="gotofollow">
+      <view class="text-xxl text-blue">{{count.follow}}</view>
+      <view class="margin-top-sm">
+        <text class="cuIcon-favorfill"></text> 粉丝
+      </view>
+    </view>
+    <view class="flex flex-sub flex-direction">
+      <view class="text-xxl text-green">{{count.friend}}</view>
+      <view class="margin-top-sm">
+        <text class="cuIcon-fork"></text> 好友
+      </view>
+    </view>
+  </view>
+  <view class="cu-list menu card-menu margin-top-xl margin-bottom-xl shadow-lg radius">
+    <view class="cu-item arrow">
+      <navigator class="content" url="/pages/mine/perfectinfo/perfectinfo" hover-class="none">
+        <text class="cuIcon-people text-black"></text>
+        <text class="text-grey">完善/修改个人信息</text>
+      </navigator>
+    </view>
+    <view class="cu-item arrow">
+      <view class="content" bindtap="showModal" data-target="Modal" hover-class="none">
+        <text class="cuIcon-like text-black" ></text>
+        <text class="text-grey" >偏好设置</text>
+      </view>
+    </view>
+    <view class="cu-item arrow">
+      <navigator class="content" url="/pages/mine/detail/detail" hover-class="none">
+        <text class="cuIcon-comment text-black"></text>
+        <text class="text-grey">功能说明</text>
+      </navigator>
+    </view>
+		<view class="cu-item arrow">
+      <navigator class="content" url="/pages/mine/adress/adress" hover-class="none">
+        <text class="cuIcon-taxi text-black"></text>
+        <text class="text-grey">收货地址管理</text>
+      </navigator>
+    </view>
+    <view class="cu-item arrow">
+      <navigator class="content" url="/pages/mine/about/about" hover-class="none">
+        <text class="cuIcon-titles text-black"></text>
+        <text class="text-grey">关于</text>
+      </navigator>
+    </view>
+  </view>
+  <view style="height: 120rpx;"></view>
+	<view class="cu-modal {{modalName=='Modal'?'show':''}}">
+	<view class="cu-dialog">
+		<view class="cu-bar bg-white justify-end">
+			<view class="content">请选择喜欢的文章类型</view>
+			<view class="action" bindtap="hideModal">
+				<text class="cuIcon-close text-red"></text>
+			</view>
+		</view>
+		<form>
+			<view class="cu-form-group" style="background-color: white;">
+				<van-checkbox-group value="{{ likes }}" bind:change="onChange">
+					<van-checkbox class="margin" wx:for="{{type}}" wx:key="{{index}}" name="{{item.id}}"  shape="square">{{item.name}}
+					  
+					</van-checkbox>
+				</van-checkbox-group>
+			</view>
+		</form>
+	</view>
+</view>
+</scroll-view>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.copyctrl</groupId>
+        <artifactId>campus</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+    <groupId>com.copyctrl</groupId>
+    <artifactId>campus-file</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>campus-file</name>
+    <description>campus-file</description>
+    <properties>
+        <java.version>1.8</java.version>
+    </properties>
+    <packaging>jar</packaging>
+    <dependencies>
+        <!--工具类及通用代码、常量-->
+        <dependency>
+            <groupId>com.copyctrl</groupId>
+            <artifactId>campus-common</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.copyctrl</groupId>
+                    <artifactId>campus-mbg</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!--文件上传用-->
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>2.7</version>
+        </dependency>
+        <!--nacos-->
+<!--        <dependency>-->
+<!--            <groupId>com.alibaba.cloud</groupId>-->
+<!--            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>-->
+<!--        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>com.alibaba.cloud</groupId>-->
+<!--            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>-->
+<!--        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>org.springframework.cloud</groupId>-->
+<!--            <artifactId>spring-cloud-starter-openfeign</artifactId>-->
+<!--        </dependency>-->
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

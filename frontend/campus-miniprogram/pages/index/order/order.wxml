@@ -1,0 +1,104 @@
+<!--pages/index/order/order.wxml-->
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <!-- <view class='cuIcon-emojifill text-orange'></view> -->
+  <view class='gray-text'>加载中...</view>
+</view>
+<van-notify id="van-notify" />
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+	<view slot="backText">返回</view>
+	<view slot="content">
+  <text>订单</text>
+  </view>
+</cu-custom>
+<van-tabs animated color="black">
+  <van-tab title="所有订单">
+		<view class="cu-card radius">
+      <view class="cu-item radius" wx:for="{{all}}" wx:key="{{index}}">
+        <view class="flex bg-gradual-white">
+          <view class="flex-sub  radius">
+            <view class="grid col-1">
+              <view class="padding-sm margin-top">
+                <view class="padding-top-xs">
+                  <text class=" text-df padding">物品：{{item.goods.name}}</text>
+                </view>
+                <view class="padding-top">
+                  <text class=" text-df padding">购买数量：{{item.num}}</text>
+                </view>
+								<view class="padding-top">
+                  <text class=" text-df padding">物品单价：{{item.goods.price}}</text>
+                </view>
+								<view wx:if="{{item.goods.pic!=null&&item.goods.pic!=''}}" class="padding-top">
+                  <text class="text-df padding" > 配图：</text>
+                  <view  class="image" style="width:90px;height:90px;margin-left: 20%;">
+                  <image src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.goods.pic}}"  style="width:90px;height:90px"></image>
+                </view>
+                </view>
+                <view class="padding-top">
+                  <text class="text-df padding" selectable>下单时间：{{item.createTime}}</text>
+                </view>
+								<view class="padding-top">
+                  <text class="text-df padding" selectable>收货地址：{{item.address.address}}</text>
+                </view>
+                <view class="padding-top" wx:if="{{item.finishTime==null}}">
+                  <text class="text-df padding" selectable> 操作：</text>
+									<button class="cu-btn bg-blue round sm" bindtap="pay" data-item="{{item}}">支付</button>
+                </view>
+								<view class="padding-top" wx:else>
+                  <text class="text-df padding" selectable>付款时间：{{item.finishTime}}</text>
+                </view>
+								<view class="padding-top" wx:if="{{item.pay!=null}}">
+                  <text class="text-df padding" selectable>付款金额：{{item.pay}}</text>
+                </view>
+                <view class="padding-top">
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view style="height: 120rpx;"></view>
+  </van-tab>
+	<van-tab title="待完成的订单">
+		<view class="cu-card radius">
+      <view class="cu-item radius" wx:for="{{not}}" wx:key="{{index}}">
+        <view class="flex bg-gradual-white">
+          <view class="flex-sub  radius">
+            <view class="grid col-1">
+              <view class="padding-sm margin-top">
+                <view class="padding-top-xs">
+                  <text class=" text-df padding">物品：{{item.goods.name}}</text>
+                </view>
+                <view class="padding-top">
+                  <text class=" text-df padding">购买数量：{{item.num}}</text>
+                </view>
+								<view class="padding-top">
+                  <text class=" text-df padding">物品单价：{{item.goods.price}}</text>
+                </view>
+								<view wx:if="{{item.goods.pic!=null&&item.goods.pic!=''}}" class="padding-top">
+                  <text class="text-df padding" > 配图：</text>
+                  <view  class="image" style="width:90px;height:90px;margin-left: 20%;">
+                  <image src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.goods.pic}}"  style="width:90px;height:90px"></image>
+                </view>
+                </view>
+                <view class="padding-top">
+                  <text class="text-df padding" selectable>下单时间：{{item.createTime}}</text>
+                </view>
+								<view class="padding-top">
+                  <text class="text-df padding" selectable>收货地址：{{item.address.address}}</text>
+                </view>
+                <view class="padding-top">
+                  <text class="text-df padding" selectable> 操作：</text>
+									<button class="cu-btn bg-blue round sm">支付</button>
+                </view>
+                <view class="padding-top">
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view style="height: 120rpx;"></view>
+  </van-tab>
+</van-tabs>

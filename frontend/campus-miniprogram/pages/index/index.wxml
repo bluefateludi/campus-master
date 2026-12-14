@@ -1,0 +1,56 @@
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <view class='gray-text'>加载中...</view>
+</view>
+<van-notify id="van-notify" />
+<div id="mine">
+	<van-nav-bar>
+		<view slot="left">
+			<view class=" padding" style="margin-bottom: -5px;">
+			LIFE
+			</view>
+		</view>
+		<van-search class="my-search" shape="round" value="{{value}}" placeholder="请输入搜索关键词" slot="title" bind:change="onChange" bind:search="search"/>
+    
+	</van-nav-bar>
+</div>
+<view class="cu-bar bg-white">
+  <view class="action">
+    <text class="cuIcon-title text-pink"></text> 校园
+  </view>
+</view>
+<swiper class="screen-swiper square-dot" indicator-dots="true" circular="true" autoplay="true" interval="5000" duration="500">
+  <swiper-item wx:for="{{swiperList}}" wx:key>
+    <image src="{{item.url}}" mode="aspectFill" wx:if="{{item.type=='image'}}"></image>
+    <video src="{{item.url}}" autoplay loop muted show-play-btn="{{false}}" controls="{{false}}" objectFit="cover" wx:if="{{item.type=='video'}}"></video>
+  </swiper-item>
+</swiper>
+<van-grid column-num="4" border="{{ false }}">
+  <van-grid-item use-slot wx:for="{{ list }}" wx:key="index">
+    <van-image  width="2.5rem" height="2.5rem" src="{{item.url}}" bindtap="gotoSome" data-id="{{item.id}}"/>
+    <view class="text-lg">
+      <text >{{item.text}}</text>
+    </view>
+  </van-grid-item>
+</van-grid>
+<view class="cu-bar bg-white solid-bottom" style="margin-top: 1px;">
+    <view class="action">
+      <text class="cuIcon-title text-orange "></text> 热门资讯
+    </view>
+  </view>
+	<view class="cu-card article no-card" style="margin-bottom: 1px;" wx:for="{{hot}}" wx:key="{{index}}" bindtap="gotoPassage" data-id="{{item.id}}">
+			<view class="cu-item shadow">
+				<view class="title">
+					<view class="text-cut">{{item.title}}</view>
+				</view>
+				<view class="content">
+					<image wx:if="{{item.pic!=null}}" src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.pic}}" mode="aspectFill"></image>
+					<view class="desc">
+						<view class="text-content"><rich-text nodes="{{item.summary}}"></rich-text></view>
+						<view>
+							<view class="cu-tag bg-blue light sm round">{{item.createTime}}</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+<view style="height: 120rpx;"></view>

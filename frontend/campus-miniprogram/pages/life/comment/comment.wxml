@@ -1,0 +1,110 @@
+<!--pages/life/comment/comment.wxml-->
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <view class='gray-text'>加载中...</view>
+</view>
+<van-notify id="van-notify" />
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+	<view slot="content">评论</view>
+</cu-custom>
+
+<view class="cu-card dynamic no-card" style="margin-top: 1px;">
+	<view class="cu-item shadow">
+		<view class="cu-list menu-avatar">
+			<view class="cu-item">
+				<view class="cu-avatar round lg" wx:if="{{dyn.user.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
+				<view class="cu-avatar round lg" wx:else style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{dyn.user.icon}});"></view>
+				<view class="content flex-sub">
+					<view>{{dyn.user.name}}</view>
+					<view class="text-gray text-sm flex justify-between">
+						{{dyn.createTime}}
+					</view>
+				</view>
+			</view>
+		</view>
+		<view class="text-content">
+			{{dyn.body}}
+		</view>
+		<view class="grid flex-sub padding-lr col-3 grid-square">
+			<view class="bg-img " wx:for="{{dyn.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/images/{{item}});">
+			</view>
+		</view>
+		<view class="text-gray text-sm text-right padding">
+			<text wx:if="{{dyn.liked==0}}" class="cuIcon-appreciatefill margin-lr-xs" bindtap="giveALike"></text>
+			<text wx:else style="color: red;" class="cuIcon-appreciatefill margin-lr-xs" bindtap="cancelLike"></text>
+			{{dyn.likes}}
+			<text class="cuIcon-messagefill margin-lr-xs"></text> {{item.comments}}
+		</view>
+	</view>
+</view>
+<view class='cu-card dynamic no-card' style="padding: inherit;">
+  <view class="cu-bar bg-white solid-bottom" style="margin-top:-5px;">
+    <view class="action">
+      <text class="cuIcon-title text-grey"></text> 评论列表
+    </view>
+    <view class="action">
+      <button class="cu-btn bg-grey shadow" bindtap="showPopup" data-target="gridModal">写评论</button>
+    </view>
+  </view>
+  <view class="cu-list menu-avatar comment" style="margin-top: 1px;" wx:for="{{comments}}" wx:key="{{index}}"> 
+    <!-- 回复父级评论 -->
+    <view class="cu-item" wx:if="{{item.pid!=null}}">
+			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
+			<view class="cu-avatar round" wx:else style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.userInfo.icon}});"></view>
+      <view class="content">
+        <view class="text-grey">{{item.userInfo.name}}</view>
+        <view class="text-gray text-content text-df">
+          {{item.body}}
+        </view>
+        <view class="bg-grey padding-sm radius margin-top-sm  text-sm">
+          <view class="flex">
+            <view>{{item.puserInfo.name}}:</view>
+            <view class="flex-sub">{{item.pbody}}</view>
+          </view>
+        </view>
+        <view class="margin-top-sm flex justify-between">
+          <view class="text-gray text-df">{{item.createTime}}</view>
+          <view>
+            <text class="cuIcon-messagefill text-gray "></text>
+            <text class=" text-blue margin-left-sm" bindtap="showPopup2" data-pid="{{item.id}}" data-puser="{{item.userInfo.id}}">回复</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <!-- 普通评论 -->
+    <view class="cu-item"  wx:else>
+			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
+			<view class="cu-avatar round" wx:else style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.userInfo.icon}});"></view>
+      <view class="content">
+        <view class="text-grey">{{item.userInfo.name}}</view>
+        <view class="text-gray text-content text-df">
+          {{item.body}}
+        </view>
+        <view class="margin-top-sm flex justify-between">
+          <view class="text-gray text-df">{{item.createTime}}</view>
+          <view>
+            <text class="cuIcon-messagefill text-gray "></text>
+            <text class=" text-blue margin-left-sm" bindtap="showPopup2" data-pid="{{item.id}}" data-puser="{{item.userInfo.id}}">回复</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+<!-- 弹出层 -->
+<van-popup show="{{ show }}"  position="bottom" custom-style="height: 20%" bind:close="onClose">
+  <van-cell-group>
+  <van-field
+    model:value="{{ message }}"
+    label="评论"
+    type="textarea"
+    placeholder="请注意文明发言"
+    autosize
+    border="{{ false }}"
+    use-button-slot
+  >
+    <van-button slot="button" size="small" type="primary" bindtap="commit">
+      提交
+    </van-button>
+    </van-field>
+  </van-cell-group>
+</van-popup>

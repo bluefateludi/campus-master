@@ -1,0 +1,32 @@
+# 配置上传参数
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  #application name
+  application:
+    name: campusfile
+#  #nacos配置
+#  cloud:
+#    nacos:
+#      discovery:
+#        server-addr: localhost:8848
+  #路径配置
+  mvc:
+    servlet:
+      path: /file
+
+#配置https
+server:
+  port: 8089
+  ssl:
+    key-store:
+    key-store-type: JKS
+    key-store-password:
+  #application name
+logging:
+  file:
+    path: log/log.log
+  pattern:
+    console: "%d{yyyy-MM-dd} [%level] -%m%n"

@@ -1,0 +1,65 @@
+<!--pages/message/message.wxml-->
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <view class='gray-text'>加载中...</view>
+</view>
+<wxs src="./message.wxs" module="util"></wxs>
+<wxs src="./chat/timeago.wxs" module="timeago"></wxs>
+<van-notify id="van-notify" />
+<van-nav-bar title="{{title}}" />
+<van-tabs color="#0396FF" animated bind:click="onClick">
+  <van-tab title="好友">
+    <van-index-bar index-list="{{indexList}}">
+      <view wx:for="{{indexList}}" wx:key="{{index}}">
+        <van-index-anchor index="{{item}}" />
+        <view class="cu-list menu-avatar">
+          <view class="cu-item" wx:for="{{friends[item]}}" wx:key="index">
+            <image class="cu-avatar  round lg" wx:if="{{item.icon==null}}" src="/images/logo.png" style="height: 47px;width: 47px; background-color: #ccc0;" bindtap="gotoShow" data-id="{{item.id}}">
+            </image>
+            <image class="cu-avatar round lg" wx:else src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.icon}}" style="height: 47px;width: 47px; background-color: #ccc0;" bindtap="gotoShow" data-id="{{item.id}}"></image>
+            <view class="content">
+              <view class="text-grey margin-left-xs">{{item.name}}</view>
+              <view class="text-gray text-sm flex">
+                <text wx:if="{{util.getindexOf(online,item.id)}}" class="text-cut">
+                  <text  class="cuIcon-title text-green "></text> 在线 
+                </text>
+                <text wx:else class="text-cut">
+                  <text  class="cuIcon-title text-red  "></text> 离线
+                </text>
+              </view>
+            </view>
+            <view class="action">
+              <view class="text-grey text-xs">等级:{{item.level}}</view>
+              <button wx:if="{{item.id!=user.id}}" class="cu-btn sm bg-green" style="margin-top: 5px;" bindtap="gotoChat" data-id="{{item}}">
+              <text class="cuIcon-comment">私聊</text>
+              </button>
+              <view wx:else class="text-grey text-xs">(自己)</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view style="height: 120rpx;"></view>
+    </van-index-bar>
+
+  </van-tab>
+  <van-tab title="未读消息">
+	  <view class="cu-list menu-avatar">
+    <view class="cu-item" style="margin-bottom: 1px;" wx:for="{{messages}}" wx:for-index="key" wx:key="key" bindtap="gotoChat"  data-id="{{friendsDTO[key]}}" wx:if="{{messages[key]!=undefined}}">
+      <view class="cu-avatar round lg" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{friendsDTO[key].icon}}); background-color: #ccc0"></view>
+      <view class="content">
+        <view class="text-grey">{{friendsDTO[key].name}} </view>
+        <view class="text-gray text-sm flex">
+          <text class="text-cut">
+							<text class="cuIcon-infofill text-red  margin-right-xs"></text>{{messages[key]
+							[0].message}}
+          </text>
+        </view>
+      </view>
+      <view class="action">
+        <view class="text-grey text-xs">{{timeago.formatDate2(messages[key][0].time)}}</view>
+        <view class="cu-tag round bg-red sm">{{messages[key].length}}</view>
+      </view>
+    </view>
+		</view>
+    <view style="height: 120rpx;"></view>
+  </van-tab>
+</van-tabs>

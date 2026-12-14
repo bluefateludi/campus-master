@@ -1,0 +1,28 @@
+<!--pages/life/add/add.wxml-->
+<van-notify id="van-notify" />
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content">修改问题</view>
+</cu-custom>
+<form bindsubmit="submit">
+  <van-field
+    model:value="{{ title }}"
+    label="问题标题"
+    type="textarea"
+    placeholder="请输入标题"
+    autosize
+    title-width="4em"
+    border="{{ false }}"
+  />
+  <van-field
+    model:value="{{ body }}"
+    label="内容"
+    type="textarea"
+    placeholder="请描述内容"
+    autosize
+    title-width="4em"
+    border="{{ false }}"
+  />
+  <view class="padding flex flex-direction">
+    <button class="cu-btn bg-black margin-tb-sm lg" role="button" form-type="submit">确认修改</button>
+  </view>
+</form>

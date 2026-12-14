@@ -1,0 +1,19 @@
+<!--pages/life/add/add.wxml-->
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content">修改交友帖子</view>
+</cu-custom>
+<van-notify id="van-notify" />
+<form bindsubmit="submit">
+  <van-field
+    model:value="{{ message }}"
+    label="内容"
+    type="textarea"
+    placeholder="请描述内容"
+    autosize
+    title-width="4em"
+    border="{{ false }}"
+  />
+  <view class="padding flex flex-direction">
+    <button class="cu-btn bg-black margin-tb-sm lg" role="button" form-type="submit">确认修改</button>
+  </view>
+</form>

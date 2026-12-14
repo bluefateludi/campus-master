@@ -1,0 +1,16 @@
+/* pages/index/passage/passage.wxss */
+.margin{
+  margin: 20rpx;
+}
+.wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.block {
+  width: 120px;
+  height: 120px;
+  background-color: #fff;
+}

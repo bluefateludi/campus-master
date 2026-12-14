@@ -1,0 +1,5 @@
+<van-tabbar active="{{ active }}" active-color="# 1cbbb4" inactive-color="black" bind:change="onChange">
+	<van-tabbar-item wx:for="{{ list }}" wx:if="{{!item.isAdd}}" wx:key="index" icon="{{ item.icon }}">{{
+		item.text
+		}}</van-tabbar-item>
+</van-tabbar>

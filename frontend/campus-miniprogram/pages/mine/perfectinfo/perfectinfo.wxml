@@ -1,0 +1,25 @@
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+  <view slot="content">完善/修改个人信息</view>
+</cu-custom>
+<van-notify id="van-notify" />
+<!--pages/form/form.wxml-->
+<form bindsubmit="submit">
+  <view class="cu-form-group margin-top">
+    <view class="title">用户名</view>
+    <input placeholder="请输入您想用的用户名" name="name" value="{{user.name}}" bindblur="setName"></input>
+  </view>
+  <view class="cu-form-group">
+    <view class="title">头像</view>
+    <van-uploader 
+    file-list="{{ fileList }}" 
+    max-count="1" 
+    use-before-read 
+    bind:before-read="beforeRead" 
+    bind:after-read="afterRead" 
+    bind:delete="deleteImg"
+		/>
+  </view>
+  <view class="padding flex flex-direction">
+    <button class="cu-btn bg-black margin-tb-sm lg" role="button" form-type="submit">确认修改</button>
+  </view>
+</form>

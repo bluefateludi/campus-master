@@ -1,0 +1,27 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java / Maven build output
+target/
+
+# Runtime logs
+/backend/log/
+*.log
+
+# Bundled Maven local repository (kept on disk, not part of the source)
+/backend/repository/
+
+# TLS keystore with private key material (kept on disk, not published)
+/backend/gateway/src/main/resources/copyctrl.top.jks
+
+# Node
+node_modules/
+
+# WeChat DevTools personal settings
+project.private.config.json

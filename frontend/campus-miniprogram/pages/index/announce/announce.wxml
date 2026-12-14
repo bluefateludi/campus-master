@@ -1,0 +1,26 @@
+<!--pages/index/announce/announce.wxml-->
+<view class='cu-load load-modal' wx:if="{{loadModal}}">
+  <!-- <view class='cuIcon-emojifill text-orange'></view> -->
+  <view class='gray-text'>加载中...</view>
+</view>
+<cu-custom bgColor="bg-white" isBack="{{true}}">
+	<view slot="backText">返回</view>
+	<view slot="content">公告</view>
+</cu-custom>
+<view class="cu-bar bg-white solid-bottom">
+    <view class="action">
+      <text class="cuIcon-title text-orange "></text> 所有公告
+    </view>
+  </view>
+	<view class="cu-card article no-card" style="margin-bottom: 1px;" wx:for="{{list}}" wx:key="{{index}}" >
+			<view class="cu-item shadow">
+				<view class="title">
+					<view class="text-cut">{{item.time}}</view>
+				</view>
+				<view class="content">
+					<view class="desc">
+						<view class="text-content"><rich-text nodes="{{item.body}}"></rich-text></view>
+					</view>
+				</view>
+			</view>
+		</view>	
