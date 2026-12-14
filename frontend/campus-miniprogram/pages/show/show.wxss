@@ -1,7 +1,7 @@
 /* pages/show/show.wxss */
 /* pages/mine/mine.wxss */
 .UCenter-bg {
-  background-image: url(https://fileapi1.wechat.copyctrl.cn/back.png);
+  background-image: none;
   background-size: cover;
   height: 450rpx;
   display: flex;

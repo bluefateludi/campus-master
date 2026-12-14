@@ -17,7 +17,7 @@
         </div>
         <div v-if="passage.picBody!=null" style="margin-top:20px;text-align: center;">
           <el-avatar shape="square" :size="500"
-                     :src="'https://fileapi.ems.copyctrl.top/data/upload/images/'+passage.picBody"></el-avatar>
+                     :src="'/api/file/media/images/'+passage.picBody"></el-avatar>
         </div>
         <div style="margin-top:20px" class="passage">
           <p><span v-html="passage.body"></span></p>
@@ -99,15 +99,16 @@ export default {
       )
     },
     send() {
-      const message = JSON.stringify({
-        uid: this.user.id,
-        body: this.message,
-        pid: this.passage.id,
-        type: 0
-      });
-      axios.post(`http://zzc.copyctrl.top:7000/comment/` + message, {}, {
+      const comment = JSON.stringify({
+        type: 0,
+        textId: this.passage.id,
+        pid: 0,
+        body: this.message
+      })
+      axios.post('/api/portal/comment', JSON.stringify({ comment: comment }), {
         headers: {
-          token: this.token
+          token: this.token,
+          'Content-Type': 'application/json'
         }
       }).then(
           response => {
@@ -131,7 +132,7 @@ export default {
       )
     },
     findAllComments() {
-      axios.get(`http://zzc.copyctrl.cn:7000/comment/0/` + this.passage.id, {
+      axios.get('/api/portal/comment/0/' + this.passage.id, {
         headers: {
           token: this.token
         }

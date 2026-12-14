@@ -11,8 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
  * @version:1.0
  */
 
-@FeignClient("localhost:8000/portal/passage")
-//等使用docker部署时才能指定服务名，现在只能用地址测试
+@FeignClient(name = "campusportal", contextId = "portalPassageClient", path = "/portal/passage")
 public interface PassageClient {
     @GetMapping("/kind")
     public ApiResponse getAllKinds();

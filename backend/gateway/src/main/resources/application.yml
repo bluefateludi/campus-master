@@ -11,7 +11,7 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: localhost:8848
+        server-addr: ${NACOS_ADDR:localhost:8848}
     gateway:
       routes:
         - id: campus-portal # 路由标示，必须唯一
@@ -26,13 +26,21 @@ spring:
           uri: lb://campussearch
           predicates:
             - Path=/search/**
+        - id: campus-file
+          uri: lb://campusfile
+          predicates:
+            - Path=/file/**
+        - id: campus-message
+          uri: lb:ws://campusmessage
+          predicates:
+            - Path=/websocket/**
       default-filters:
         - AddRequestHeader=Truth,Itcast is freaking awesome!
 
   redis:
-    database: 0
-    port: 6379
-    host: 1.14.107.219
+    database: ${REDIS_DATABASE:0}
+    port: ${REDIS_PORT:6379}
+    host: ${REDIS_HOST:localhost}
     password:
   application:
     name: gateway

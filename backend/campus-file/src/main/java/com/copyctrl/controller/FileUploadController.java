@@ -1,98 +1,89 @@
 package com.copyctrl.controller;
 
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.copyctrl.campus.common.constant.SystemConstants;
 import com.copyctrl.campus.common.model.ApiResponse;
+import com.copyctrl.storage.FileStorage;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
-import java.util.UUID;
 
-/**
- * @author:JH
- * @version:1.0
- */
 @Slf4j
 @RestController
 public class FileUploadController {
 
+    @Autowired
+    private FileStorage fileStorage;
+
     @PostMapping("/pic")
     public ApiResponse uploadImage(@RequestParam("file") MultipartFile image) {
-        try {
-            // 获取原始文件名称
-            String originalFilename = image.getOriginalFilename();
-            // 生成新文件名
-            String fileName = createNewFileName(originalFilename);
-            // 保存文件
-            File dest = new File(SystemConstants.IMAGE_UPLOAD_DIR, fileName);
-            FileUtils.copyInputStreamToFile(image.getInputStream(),dest);
-            // 返回结果
-            log.debug("文件上传成功，{}", fileName);
-            //放入删除的延迟队列 TODO 设计延时、死信队列
-            //dataPublisher.deleteFile(fileName);
-            return ApiResponse.ofSuccess(fileName);
-        } catch (IOException e) {
-            log.error("文件上传失败:"+e.getMessage());
-            throw new RuntimeException("文件上传失败", e);
-        }
+        return save(SystemConstants.PICTURE_DIR, image);
     }
 
     @DeleteMapping("/pic")
     public ApiResponse deleteBlogImg(@RequestBody String filename) {
-        Map map = JSONUtil.toBean(filename, Map.class);
-        File file = new File(SystemConstants.IMAGE_UPLOAD_DIR, map.get("fileName").toString());
-        if (file.isDirectory()) {
-            return ApiResponse.ofFailure("错误的文件名称");
-        }
-        FileUtil.del(file);
-        //TODO 把文件路径从死信队列种删除
-        return ApiResponse.ofSuccess(null);
+        return delete(SystemConstants.PICTURE_DIR, filename);
     }
 
     @PostMapping("/dynamic")
     public ApiResponse uploadDynamicImage(@RequestParam("file") MultipartFile image) {
-        try {
-            // 获取原始文件名称
-            String originalFilename = image.getOriginalFilename();
-            // 生成新文件名
-            String fileName = createNewFileName(originalFilename);
-            // 保存文件
-            image.transferTo(new File(SystemConstants.DYNAMIC_UPLOAD_DIR, fileName));
-            // 返回结果
-            log.debug("文件上传成功，{}", fileName);
-            //放入删除的延迟队列 TODO 设计延时、死信队列
-            //dataPublisher.deleteFile(fileName);
-            return ApiResponse.ofSuccess(fileName);
-        } catch (IOException e) {
-            throw new RuntimeException("文件上传失败", e);
-        }
+        return save(SystemConstants.DYNAMIC_DIR, image);
     }
 
     @DeleteMapping("/dynamic")
     public ApiResponse deleteDynamicImg(@RequestBody String filename) {
-        Map map = JSONUtil.toBean(filename, Map.class);
-        File file = new File(SystemConstants.DYNAMIC_UPLOAD_DIR, map.get("fileName").toString());
-        if (file.isDirectory()) {
-            return ApiResponse.ofFailure("错误的文件名称");
-        }
-        FileUtil.del(file);
-        //TODO 把文件路径从死信队列种删除
-        return ApiResponse.ofSuccess(null);
+        return delete(SystemConstants.DYNAMIC_DIR, filename);
     }
 
-    private String createNewFileName(String originalFilename) {
-        // 获取后缀
-        String suffix = StrUtil.subAfter(originalFilename, ".", true);
-        String name = UUID.randomUUID().toString();
-        String fileName = StrUtil.removeAll(name, "-");
-        // 生成文件名
-        return StrUtil.format("{}.{}",  fileName, suffix);
+    @GetMapping("/media/{kind}/{fileName:.+}")
+    public ResponseEntity<Resource> read(@PathVariable String kind, @PathVariable String fileName) throws IOException {
+        File file = fileStorage.resolve(kind, fileName);
+        if (!file.isFile()) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                .contentType(MediaType.parseMediaType(FileStorage.contentType(fileName)))
+                .body(new FileSystemResource(file));
+    }
+
+    private ApiResponse save(String kind, MultipartFile image) {
+        try {
+            String fileName = fileStorage.save(kind, image);
+            log.debug("文件上传成功，{}", fileName);
+            return ApiResponse.ofSuccess(fileName);
+        } catch (IOException e) {
+            log.error("文件上传失败:" + e.getMessage());
+            return ApiResponse.ofFailure(e.getMessage());
+        }
+    }
+
+    private ApiResponse delete(String kind, String filename) {
+        try {
+            Map map = JSONUtil.toBean(filename, Map.class);
+            Object name = map.get("fileName");
+            if (name == null) {
+                return ApiResponse.ofFailure("错误的文件名称");
+            }
+            File file = fileStorage.resolve(kind, name.toString());
+            if (file.isDirectory() || !file.isFile()) {
+                return ApiResponse.ofFailure("错误的文件名称");
+            }
+            FileUtil.del(file);
+            return ApiResponse.ofSuccess(null);
+        } catch (IOException e) {
+            return ApiResponse.ofFailure(e.getMessage());
+        }
     }
 }

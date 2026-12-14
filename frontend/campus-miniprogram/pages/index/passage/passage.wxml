@@ -1,5 +1,5 @@
 <!--pages/index/passage/passage.wxml-->
-<view class='cu-load load-modal' wx:if="{{loadModal}}">
+<view class='cu-load load-modal' wx:if="{{loadModel}}">
   <!-- <view class='cuIcon-emojifill text-orange'></view> -->
   <view class='gray-text'>加载中...</view>
 </view>
@@ -13,7 +13,7 @@
 	<view class='text-center  text-lg  text-brown' style="margin-bottom: 10px;">时间：{{passage.createTime}}</view>
 	<view class='text-content'>
 		<text class="text-gray">{{passage.summary}}</text>
-		<image wx:if="{{passage.picBody!=null}}" src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{passage.picBody}}" mode="aspectFill"></image>
+		<image wx:if="{{passage.picBody!=null}}" src="{{fileApi}}/media/images/{{passage.picBody}}" mode="aspectFill"></image>
 		<text class='margin-top-sm' >{{passage.body}}</text>
 	</view>
 </view>
@@ -29,8 +29,8 @@
 	<view class="cu-list menu-avatar comment" wx:for="{{comments}}" wx:key="{{index}}">
 		<!-- 回复父级评论 -->
 		<view class="cu-item" wx:if="{{item.pid!=null}}">
-			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);" bindtap="gotoShow" data-id="{{item.userInfo.id}}"></view>
-			<view class="cu-avatar round" wx:else style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.userInfo.icon}});" bindtap="gotoShow" data-id="{{item.userInfo.id}}"></view>
+			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(/images/avatar.png);" bindtap="gotoShow" data-id="{{item.userInfo.id}}"></view>
+			<view class="cu-avatar round" wx:else style="background-image:url({{fileApi}}/media/picture/{{item.userInfo.icon}});" bindtap="gotoShow" data-id="{{item.userInfo.id}}"></view>
 			<view class="content">
 				<view class="text-grey">{{item.userInfo.name}}</view>
 				<view class="text-gray text-content text-df">
@@ -53,8 +53,8 @@
 		</view>
 		<!-- 普通评论 -->
 		<view class="cu-item" wx:else>
-			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);" bindtap="gotoShow" data-id="{{item.userInfo.id}}"></view>
-			<view class="cu-avatar round" wx:else style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.userInfo.icon}});" bindtap="gotoShow" data-id="{{item.userInfo.id}}"></view>
+			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(/images/avatar.png);" bindtap="gotoShow" data-id="{{item.userInfo.id}}"></view>
+			<view class="cu-avatar round" wx:else style="background-image:url({{fileApi}}/media/picture/{{item.userInfo.icon}});" bindtap="gotoShow" data-id="{{item.userInfo.id}}"></view>
 			<view class="content">
 				<view class="text-grey">{{item.userInfo.name}}</view>
 				<view class="text-gray text-content text-df">
@@ -70,6 +70,7 @@
 			</view>
 		</view>
 	</view>
+	<view class="qh-empty" wx:if="{{!loadModel && (!comments || comments.length==0)}}">暂无评论</view>
 </view>
 <!-- 弹出层 -->
 <van-popup show="{{ show }}" position="bottom" custom-style="height: 20%" bind:close="onClose">

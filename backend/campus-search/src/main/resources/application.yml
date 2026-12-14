@@ -1,26 +1,26 @@
 server:
   port: 7998
 spring:
-  #application name
   application:
     name: campussearch
-  #nacos配置
   cloud:
     nacos:
       discovery:
-        server-addr: localhost:8848
-  #路径配置
+        server-addr: ${NACOS_ADDR:localhost:8848}
   mvc:
     servlet:
       path: /search
-  # 数据库配置
   datasource:
-    url: jdbc:mysql://:3306/campus?useSSL=false
-    username: #
-    password: changeme
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:campus_demo}?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:changeme}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 pagehelper:
   helper-dialect: mysql
   reasonable: true
   support-methods-arguments: true
+
+campus:
+  elasticsearch:
+    uris: ${ES_URIS:http://localhost:9200}

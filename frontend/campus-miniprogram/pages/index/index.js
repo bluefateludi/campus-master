@@ -3,73 +3,62 @@
 import Notify from '@vant/weapp/notify/notify';
 const app = getApp()
 Page({
+  behaviors: [require('../../behaviors/media')],
   data: {
     //搜索内容
     value: '',
     //轮播图
+    fileApi: '',
     swiperList: [{
       id: 0,
       type: 'image',
-      url: 'http://fileapi.wechat.copyctrl.top/data/upload/show/campus5.jpg'
+      url: '/images/hero.png'
     }, {
       id: 1,
-        type: 'image',
-        url: 'http://fileapi.wechat.copyctrl.top/data/upload/show/campus1.jpg'
+      type: 'image',
+      url: '/images/hero-2.png'
     }, {
       id: 2,
       type: 'image',
-      url: 'http://fileapi.wechat.copyctrl.top/data/upload/show/campus2.jpg'
-    }, {
-      id: 3,
-      type: 'image',
-      url: 'http://fileapi.wechat.copyctrl.top/data/upload/show/campus3.jpg'
-    }, {
-      id: 4,
-      type: 'image',
-      url: 'http://fileapi.wechat.copyctrl.top/data/upload/show/campus4.jpg'
-    }, {
-      id: 5,
-      type: 'image',
-      url: 'http://fileapi.wechat.copyctrl.top/data/upload/show/campus0.jpg'
+      url: '/images/hero-3.png'
     }],
-    //功能按钮
     list: [{
       text: "校园资讯",
-      url: "https://fileapi.wechat.copyctrl.top/data/upload/icon/text.png",
+      url: "/images/svc-news.png",
       id: 0
     },
     {
-      text: "跳蚤市场",
-      url: "https://fileapi.wechat.copyctrl.top/data/upload/icon/shop.png",
+      text: "二手集市",
+      url: "/images/svc-shop.png",
       id: 1
     },
     {
       text: "失物招领",
-      url: "https://fileapi.wechat.copyctrl.top/data/upload/icon/lost.png",
+      url: "/images/svc-found.png",
       id: 2
     },
     {
-      text: "互助",
-      url: "https://fileapi.wechat.copyctrl.top/data/upload/icon/help.png",
+      text: "校园互助",
+      url: "/images/svc-help.png",
       id: 3
     },
     {
       text: "我的订单",
-      url: "https://fileapi.wechat.copyctrl.top/data/upload/icon/order.png",
+      url: "/images/svc-order.png",
       id: 4
     },
     {
       text: "交友广场",
-      url: "https://fileapi.wechat.copyctrl.top/data/upload/icon/makefriends.png",
+      url: "/images/svc-friend.png",
       id: 5
     }, {
       text: "通知公告",
-      url: "https://fileapi.wechat.copyctrl.top/data/upload/icon/an.png",
+      url: "/images/svc-notice.png",
       id: 6
     },
     {
       text: "个人空间",
-      url: "https://fileapi.wechat.copyctrl.top/data/upload/icon/mine.png",
+      url: "/images/svc-mine.png",
       id: 7
 		}],
 		//热点资讯
@@ -81,6 +70,7 @@ Page({
    
   },
   onShow() {
+		this.setData({ fileApi: app.globalData.fileApi })
 		this.getTabBar().init();
 		this.getHots()
   },

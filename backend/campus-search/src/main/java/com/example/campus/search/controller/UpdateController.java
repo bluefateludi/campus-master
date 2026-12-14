@@ -2,13 +2,11 @@ package com.example.campus.search.controller;
 
 import cn.hutool.json.JSONUtil;
 import com.copyctrl.campus.common.domain.PassageDTO;
-import org.apache.http.HttpHost;
 import org.elasticsearch.action.index.IndexRequest;
-import org.elasticsearch.action.update.UpdateRequest;
 import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.common.xcontent.XContentType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +21,9 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/update")
 public class UpdateController {
+    @Autowired
+    private RestHighLevelClient esClient;
+
     @PutMapping("/{passage}")
     public void add(@PathVariable String passage){
         PassageDTO passageDTO = JSONUtil.toBean(passage, PassageDTO.class);
@@ -30,11 +31,8 @@ public class UpdateController {
         IndexRequest request = new IndexRequest("passages").id(passageDTO.getId().toString());
         // 2.准备请求参数DSL，其实就是文档的JSON字符串
         request.source(passage, XContentType.JSON);
-        try(RestHighLevelClient client= new RestHighLevelClient(RestClient.builder(
-                HttpHost.create("http://1.14.107.219:9200")
-        ));) {
-            // 3.发送请求
-            client.index(request, RequestOptions.DEFAULT);
+        try {
+            esClient.index(request, RequestOptions.DEFAULT);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

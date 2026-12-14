@@ -5,17 +5,16 @@ import cn.hutool.json.JSON;
 import cn.hutool.json.JSONUtil;
 import com.copyctrl.campus.common.domain.PassageDTO;
 import com.copyctrl.campus.common.model.ApiResponse;
-import org.apache.http.HttpHost;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.SearchHits;
 import org.elasticsearch.search.fetch.subphase.highlight.HighlightBuilder;
 import org.elasticsearch.search.fetch.subphase.highlight.HighlightField;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,6 +32,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/get")
 public class FindController {
+    @Autowired
+    private RestHighLevelClient esClient;
+
     @GetMapping("/{str}")
     public ApiResponse test(@PathVariable String str) {
         // 1.准备Request
@@ -44,10 +46,8 @@ public class FindController {
         request.source().highlighter(new HighlightBuilder().field("title").requireFieldMatch(false));
         request.source().highlighter(new HighlightBuilder().field("summary").requireFieldMatch(false));
         // 3.发送请求
-        try (RestHighLevelClient client = new RestHighLevelClient(RestClient.builder(
-                HttpHost.create("http://1.14.107.219:9200")
-        ));) {
-            SearchResponse response = client.search(request, RequestOptions.DEFAULT);
+        try {
+            SearchResponse response = esClient.search(request, RequestOptions.DEFAULT);
             // 4.解析响应
             return ApiResponse.ofSuccess(handleResponse(response));
         } catch (IOException e) {

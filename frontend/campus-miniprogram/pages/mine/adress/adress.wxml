@@ -41,9 +41,9 @@
         </view>
   </view>
 </view>
-<view class="cu-list menu-avatar">
+<view class="cu-list menu-avatar qh-people">
   <view class="cu-item {{modalName=='move-box-'+ index?'move-cur':''}}" wx:for="{{list}}" wx:key bindtouchstart="ListTouchStart" bindtouchmove="ListTouchMove" bindtouchend="ListTouchEnd" data-target="move-box-{{index}}">
-    <view class="cu-avatar lg" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/address.png);background-color: #ffff0000;"></view>
+    <view class="cu-avatar lg" style="background-image:url(/images/avatar.png);background-color: #ffff0000;"></view>
     <view class="content">
       <view class="text-grey">{{item.tag}}</view>
       <view class="text-gray text-sm">
@@ -54,3 +54,4 @@
     </view>
   </view>
 </view>
+<view class="qh-empty" wx:if="{{!loadModal && (!list || list.length==0)}}">还没有收货地址</view>

@@ -1,5 +1,5 @@
 <!--pages/index/announce/announce.wxml-->
-<view class='cu-load load-modal' wx:if="{{loadModal}}">
+<view class='cu-load load-modal' wx:if="{{loadModel}}">
   <!-- <view class='cuIcon-emojifill text-orange'></view> -->
   <view class='gray-text'>加载中...</view>
 </view>
@@ -23,4 +23,5 @@
 					</view>
 				</view>
 			</view>
-		</view>	
+		</view>
+<view class="qh-empty" wx:if="{{!loadModel && (!list || list.length==0)}}">暂无公告</view>

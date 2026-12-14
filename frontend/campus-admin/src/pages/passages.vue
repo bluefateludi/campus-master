@@ -16,7 +16,8 @@
         <el-form-item label="文章封面" label-width="80px">
           <el-upload
               class="upload-demo"
-              action="https://copyctrl.top:8089/file/dynamic"
+              action="/api/file/dynamic"
+              :headers="{token: token}"
               :on-preview="handlePreview"
               :on-remove="handleRemove"
               :before-remove="beforeRemove"
@@ -32,7 +33,8 @@
         <el-form-item label="文章配图" label-width="80px">
           <el-upload
               class="upload-demo"
-              action="https://copyctrl.top:8089/file/dynamic"
+              action="/api/file/dynamic"
+              :headers="{token: token}"
               :on-preview="handlePreview"
               :on-remove="handleRemove"
               :before-remove="beforeRemove"
@@ -72,6 +74,7 @@
 <script>
 
 import axios from "axios";
+import {mapState} from "vuex";
 
 export default {
   name: "passages",
@@ -89,6 +92,9 @@ export default {
       fileList: [],
       fileList2: []
     };
+  },
+  computed: {
+    ...mapState('userOptions', ['token'])
   },
   methods: {
     getPath(response, file, fileList) {

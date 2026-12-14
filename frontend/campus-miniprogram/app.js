@@ -1,27 +1,14 @@
 // app.js
-var websocket = require('./utils/websocket') 
+const config = require('./utils/config')
+var websocket = require('./utils/websocket')
 App({
   onLaunch() {
     // 展示本地存储能力
     const logs = wx.getStorageSync('logs') || []
     logs.unshift(Date.now())
     wx.setStorageSync('logs', logs)
-    // 登录
-    wx.login({
-      success: res => {
-        // 发送 res.code 到后台换取 openId, sessionKey, unionId
-        console.log('小程序初始化，正在获取token')
-        console.log(res.code)
-        wx.request({
-          url: this.globalData.apiUrl + '/authorization/getTokenByCode/' + res.code,
-          method: 'GET',
-          success: (res) => {
-            wx.setStorageSync('token', res.data.data)
-            console.log('token的值为' + wx.getStorageSync('token'))
-          }
-        })
-      }
-    })
+    // 启动时登录，并等到 token 和用户资料写入缓存
+    this.ensureSession()
     //获取系统信息，配置导航栏高度，直接用<cu-custom bgColor="bg-gradual-blue">不会生效，要先把高度配置好
     wx.getSystemInfo({
       success: e => {
@@ -38,9 +25,9 @@ App({
   },
   globalData: {
     userInfo: null,
-    apiUrl: "http://127.0.0.1:8088/portal",//后端接口请求地址，测试阶段可以使用http上线必须使用https
-		fileApi: "http://127.0.0.1:8089/file",//文件上传用接口地址
-		apiService: "http://127.0.0.1:8000"
+    apiUrl: config.apiUrl,
+    fileApi: config.fileApi,
+    apiService: config.apiService
   },
 
   //封装wx.request
@@ -61,61 +48,145 @@ App({
       })
     })
   },
-  openid() {
-    wx.showLoading({
-      title: '正在获取合法请求',
-    })
+
+  // 首次登录和重新登录共用。接口返回 ApiResponse，token 在 data 字段。
+  loginByCode() {
+    const that = this
     return new Promise((resolve, reject) => {
-      let that = this
       wx.login({
         timeout: 3000,
-        success(res) {
-          if (res.code) {
-            wx.request({
-              url: that.globalData.apiUrl + '/authorization/getTokenByCode/' + res.code,
-              method: "GET",
-              success(res) {
-                console.log('res=' + res.data.obj)
-                wx.setStorageSync('token', res.data.obj)
-                resolve(res)
-              },
-              fail: function (e) {
-                console.log('e=' + e)
-                reject(e)
-              }
-            })
+        success(loginRes) {
+          if (!loginRes.code) {
+            reject(loginRes)
+            return
           }
+          wx.request({
+            url: that.globalData.apiUrl + '/authorization/getTokenByCode/' + loginRes.code,
+            method: 'GET',
+            success(res) {
+              const token = res.data && res.data.data
+              if (!token) {
+                reject(res)
+                return
+              }
+              wx.setStorageSync('token', token)
+              resolve(token)
+            },
+            fail(e) {
+              reject(e)
+            }
+          })
+        },
+        fail(e) {
+          reject(e)
         }
       })
     })
   },
 
-  //此函数实现的是在发送网络请求前，查看本地是否含有token，若存在则添加在请求头中，若不存在去执行openid()函数获取到token后再去发送网络请求
-  request(params) {
+  fetchUser(token) {
+    const that = this
+    return new Promise((resolve, reject) => {
+      wx.request({
+        url: that.globalData.apiUrl + '/user/get',
+        method: 'GET',
+        header: {
+          token: token
+        },
+        success(res) {
+          const user = res.data && res.data.data
+          if (res.statusCode === 401 || !user || user.id == null) {
+            reject(res)
+            return
+          }
+          wx.setStorageSync('user', user)
+          that.globalData.userInfo = user
+          resolve(user)
+        },
+        fail(e) {
+          reject(e)
+        }
+      })
+    })
+  },
+
+  // 清缓存后等待 token 和用户资料都就绪。进行中的登录会被后续调用复用。
+  ensureSession() {
+    if (this._session) {
+      return this._session
+    }
+    const token = wx.getStorageSync('token')
+    const user = wx.getStorageSync('user')
+    let task
+    if (token && user && user.id != null) {
+      this.globalData.userInfo = user
+      task = Promise.resolve(user)
+    } else if (token) {
+      task = this.fetchUser(token).catch(() => {
+        wx.removeStorageSync('token')
+        return this.loginByCode().then((newToken) => this.fetchUser(newToken))
+      })
+    } else {
+      task = this.loginByCode().then((newToken) => this.fetchUser(newToken))
+    }
+    const that = this
+    this._session = task.catch((err) => {
+      that._session = null
+      return Promise.reject(err)
+    })
+    return this._session
+  },
+
+  openid() {
+    wx.showLoading({
+      title: '正在获取合法请求',
+    })
+    wx.removeStorageSync('token')
+    this._session = null
+    return this.ensureSession().then((res) => {
+      wx.hideLoading()
+      return res
+    }, (e) => {
+      wx.hideLoading()
+      return Promise.reject(e)
+    })
+  },
+
+  attachToken(params) {
+    if (!params.header) {
+      params.header = {}
+    }
+    params.header.token = wx.getStorageSync('token')
+  },
+
+  // 发送前补上登录态。登录过期只重新登录并重试一次，避免循环登录。
+  request(params, retried) {
     var that = this
     if (params.method) {
       params.method = params.method.toUpperCase()
     }
-    if (wx.getStorageSync('token') != null) {
-      if (params.header) {
-        params.header.token = wx.getStorageSync('token')
-      } else {
-        params.header = {}
-        params.header.token = wx.getStorageSync('token')
-      }
-      var request = that.after_request(params)
-    } else {
-      console.log('token失效' + wx.getStorageSync('token'))
-      var request = that.openid().then(res => {
-        if (params.header) {
-          params.header.token = wx.getStorageSync('token')
-        } else {
-          params.header = {}
-          params.header.token = wx.getStorageSync('token')
-        }
-        return that.after_request(params)
+    const missing = !wx.getStorageSync('token')
+    if (missing && !retried) {
+      wx.showLoading({
+        title: '正在获取合法请求',
       })
     }
-    return request
+    return that.ensureSession().then(() => {
+      if (missing && !retried) {
+        wx.hideLoading()
+      }
+      that.attachToken(params)
+      return that.after_request(params).then((res) => {
+        if (res.statusCode === 401 && !retried) {
+          wx.removeStorageSync('token')
+          that._session = null
+          return that.request(params, true)
+        }
+        return res
+      })
+    }).catch((err) => {
+      wx.hideLoading()
+      return Promise.reject(err)
+    })
   },
 })

@@ -9,6 +9,7 @@ import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
@@ -36,8 +37,17 @@ public class AuthorizeFilter implements GlobalFilter {
         // 1.获取请求参数
         ServerHttpRequest request = exchange.getRequest();
         String url = request.getURI().getPath();
-        // 跳过不需要验证的路径
-        if (StringUtils.matches(url,ignoreUrlsConfig.getUrls()))
+        // 聊天握手不走白名单，必须先有登录态写上的身份。
+        if (url != null && url.startsWith("/websocket/")) {
+            String loginUser = request.getHeaders().getFirst(HttpConstant.USER);
+            if (StrUtil.isEmpty(loginUser)) {
+                exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+                return exchange.getResponse().setComplete();
+            }
+            return chain.filter(exchange);
+        }
+        // 白名单，以及文件的公开读取。上传和删除仍要登录。
+        if (isPublicFileRead(request) || StringUtils.matches(url, ignoreUrlsConfig.getUrls()))
         {
             return chain.filter(exchange);
         }
@@ -53,5 +63,14 @@ public class AuthorizeFilter implements GlobalFilter {
         exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
         // 5.2.拦截请求
         return exchange.getResponse().setComplete();
+    }
+
+    private boolean isPublicFileRead(ServerHttpRequest request) {
+        String path = request.getURI().getPath();
+        if (path == null || !path.startsWith("/file/")) {
+            return false;
+        }
+        HttpMethod method = request.getMethod();
+        return HttpMethod.GET.equals(method) || HttpMethod.HEAD.equals(method);
     }
 }

@@ -25,7 +25,7 @@ Page({
       user: wx.getStorageSync('user')
     })
     this.setData({
-      fileList:this.data.user.icon==null?[]:[{url:"https://fileapi.wechat.copyctrl.top/data/upload/picture/"+this.data.user.icon}]
+      fileList:this.data.user.icon==null?[]:[{url:getApp().globalData.fileApi + '/media/picture/' + this.data.user.icon}]
     })
   },
   //上传图片之前

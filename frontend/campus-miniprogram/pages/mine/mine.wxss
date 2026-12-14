@@ -1,6 +1,6 @@
 /* pages/mine/mine.wxss */
 .UCenter-bg {
-  background-image: url(https://fileapi.wechat.copyctrl.top/back.png);
+  background-image: url(/images/hero.png);
   background-size: cover;
   height: 550rpx;
   display: flex;

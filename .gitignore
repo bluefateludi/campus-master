@@ -16,6 +16,7 @@ target/
 
 # Bundled Maven local repository (kept on disk, not part of the source)
 /backend/repository/
+/repository/
 
 # TLS keystore with private key material (kept on disk, not published)
 /backend/gateway/src/main/resources/copyctrl.top.jks

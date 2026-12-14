@@ -1,6 +1,6 @@
 <!--pages/life/add/add.wxml-->
 <cu-custom bgColor="bg-white" isBack="{{true}}">
-  <view slot="content">修改闲置</view>
+  <view slot="content">修改商品</view>
 </cu-custom>
 <van-notify id="van-notify" />
 <form bindsubmit="submit">

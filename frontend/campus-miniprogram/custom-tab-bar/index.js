@@ -9,7 +9,7 @@ Component({
 			},
 			{
 				icon: 'smile-o',
-				text: '生活',
+				text: '校园圈',
 				url: '/pages/life/life'
 			},
 			{
@@ -19,7 +19,7 @@ Component({
 			},
 			{
 				icon: 'user-circle-o',
-				text: '个人中心',
+				text: '我的',
 				url: '/pages/mine/mine'
 			}
 		]

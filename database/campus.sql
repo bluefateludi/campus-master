@@ -14,6 +14,8 @@
  Date: 19/05/2023 16:56:49
 */
 
+-- 本文件只建表，含 DROP TABLE，不要在已有数据的库上执行。
+-- 建表后再执行 campus-seed.sql。图片在 seed-media，需复制到文件服务的 picture 与 images 目录。
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 

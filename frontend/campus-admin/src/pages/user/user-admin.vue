@@ -17,7 +17,7 @@
         </el-table-column>
         <el-table-column  label="头像">
           <template slot-scope="scope">
-            <el-avatar shape="square" :size="100"  :src="'https://#/data/upload/picture/'+scope.row.icon"></el-avatar>
+            <el-avatar shape="square" :size="100"  :src="'/api/file/media/picture/'+scope.row.icon"></el-avatar>
           </template>
         </el-table-column>
         <el-table-column label="操作">

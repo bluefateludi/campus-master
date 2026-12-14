@@ -7,10 +7,10 @@
 <cu-custom bgColor="bg-white" isBack="{{true}}">
 	<view slot="backText">返回</view>
 	<view slot="content">
-  <text>互助答疑</text>
+  <text>校园互助</text>
   </view>
 </cu-custom>
-<van-tabs animated color="black">
+<van-tabs animated color="#2871FA">
 	<van-tab title="所有问题">
     <view class="cu-bar bg-white solid-bottom ">
     <view class="action">
@@ -21,9 +21,9 @@
       <view class="cu-item shadow">
         <view class="cu-list menu-avatar">
           <view class="cu-item">
-            <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
+            <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
 						<view class="cu-avatar round lg"  wx:else 
-						style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.user.icon}});"></view>
+						style="background-image:url({{fileApi}}/media/picture/{{item.user.icon}});"></view>
             <view class="content flex-sub">
               <view>{{item.title}}</view>
               <view class="text-gray text-sm flex justify-between">
@@ -36,7 +36,7 @@
           {{item.body}}
         </view>
         <view class="grid flex-sub padding-lr col-3 grid-square">
-          <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/images/{{item}});" >
+          <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url({{fileApi}}/media/images/{{item}});" >
           </view>
         </view>
         <view class="text-gray text-sm text-right padding">
@@ -59,9 +59,9 @@
       <view class="cu-item shadow">
         <view class="cu-list menu-avatar">
           <view class="cu-item">
-            <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
+            <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
 						<view class="cu-avatar round lg"  wx:else 
-						style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.user.icon}});"></view>
+						style="background-image:url({{fileApi}}/media/picture/{{item.user.icon}});"></view>
             <view class="content flex-sub">
               <view>{{item.title}}</view>
               <view class="text-gray text-sm flex justify-between">
@@ -74,7 +74,7 @@
           {{item.body}}
         </view>
         <view class="grid flex-sub padding-lr col-3 grid-square">
-          <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/images/{{item}});" >
+          <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url({{fileApi}}/media/images/{{item}});" >
           </view>
         </view>
         <view class="text-gray text-sm text-right padding">

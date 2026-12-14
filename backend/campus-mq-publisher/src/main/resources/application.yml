@@ -1,12 +1,10 @@
-
 logging:
   pattern:
     dateformat: MM-dd HH:mm:ss:SSS
 spring:
   rabbitmq:
-    host: localhost
-    port: 5672
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
     virtual-host: /
-    username: #
-    password: changeme
-
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}

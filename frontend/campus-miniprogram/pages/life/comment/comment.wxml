@@ -11,8 +11,8 @@
 	<view class="cu-item shadow">
 		<view class="cu-list menu-avatar">
 			<view class="cu-item">
-				<view class="cu-avatar round lg" wx:if="{{dyn.user.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
-				<view class="cu-avatar round lg" wx:else style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{dyn.user.icon}});"></view>
+				<view class="cu-avatar round lg" wx:if="{{dyn.user.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
+				<view class="cu-avatar round lg" wx:else style="background-image:url({{fileApi}}/media/picture/{{dyn.user.icon}});"></view>
 				<view class="content flex-sub">
 					<view>{{dyn.user.name}}</view>
 					<view class="text-gray text-sm flex justify-between">
@@ -25,7 +25,7 @@
 			{{dyn.body}}
 		</view>
 		<view class="grid flex-sub padding-lr col-3 grid-square">
-			<view class="bg-img " wx:for="{{dyn.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/images/{{item}});">
+			<view class="bg-img " wx:for="{{dyn.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url({{fileApi}}/media/images/{{item}});">
 			</view>
 		</view>
 		<view class="text-gray text-sm text-right padding">
@@ -48,8 +48,8 @@
   <view class="cu-list menu-avatar comment" style="margin-top: 1px;" wx:for="{{comments}}" wx:key="{{index}}"> 
     <!-- 回复父级评论 -->
     <view class="cu-item" wx:if="{{item.pid!=null}}">
-			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
-			<view class="cu-avatar round" wx:else style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.userInfo.icon}});"></view>
+			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
+			<view class="cu-avatar round" wx:else style="background-image:url({{fileApi}}/media/picture/{{item.userInfo.icon}});"></view>
       <view class="content">
         <view class="text-grey">{{item.userInfo.name}}</view>
         <view class="text-gray text-content text-df">
@@ -72,8 +72,8 @@
     </view>
     <!-- 普通评论 -->
     <view class="cu-item"  wx:else>
-			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/icon/logo.png);"></view>
-			<view class="cu-avatar round" wx:else style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.userInfo.icon}});"></view>
+			<view class="cu-avatar round" wx:if="{{item.userInfo.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
+			<view class="cu-avatar round" wx:else style="background-image:url({{fileApi}}/media/picture/{{item.userInfo.icon}});"></view>
       <view class="content">
         <view class="text-grey">{{item.userInfo.name}}</view>
         <view class="text-gray text-content text-df">

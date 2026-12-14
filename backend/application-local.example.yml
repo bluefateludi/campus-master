@@ -1,0 +1,39 @@
+# 本机覆盖配置样例。复制到仓库外再填写真实值，启动时追加：
+# --spring.config.additional-location=file:/path/to/application-local.yml
+# 不要把微信密钥、数据库密码提交进仓库。
+# 原 database/campus.sql 含 DROP TABLE，只导入独立库，不要在已有数据的库上执行。
+
+server:
+  ssl:
+    enabled: false
+
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    virtual-host: /
+    username: guest
+    password: guest
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    password:
+  datasource:
+    url: jdbc:mysql://localhost:3306/campus_demo?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true
+    username: root
+    password: changeme
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+
+wx:
+  miniapp:
+    appid:
+    secret:
+
+campus:
+  elasticsearch:
+    uris: http://localhost:9200

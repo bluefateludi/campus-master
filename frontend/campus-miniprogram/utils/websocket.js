@@ -3,16 +3,15 @@
  * 2020年3月19日14:30:03
  */
 const config = require('./config.js')
-const app = getApp();
-const host = config.websocketServer; // websocket服务器baseUrl
 let sotk = null;
 let socketOpen = false;
 
 function ws_connect(reMsg, id) {
   sotk = wx.connectSocket({
-    url: host + id,
+    url: config.websocketServer + id,
     header: {
-      'content-type': 'application/json'
+      'content-type': 'application/json',
+      'token': wx.getStorageSync('token')
     }
   })
   sotk.onOpen(res => {

@@ -3,6 +3,7 @@ import Notify from '@vant/weapp/notify/notify';
 const app = getApp()
 import Toast from '@vant/weapp/toast/toast';
 Page({
+  behaviors: [require('../../behaviors/media')],
 
   /**
    * 页面的初始数据

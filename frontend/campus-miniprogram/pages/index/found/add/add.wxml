@@ -1,6 +1,6 @@
 <!--pages/life/add/add.wxml-->
 <cu-custom bgColor="bg-white" isBack="{{true}}">
-	<view slot="content">失物</view>
+	<view slot="content">发布失物</view>
 </cu-custom>
 <van-notify id="van-notify" />
 <form bindsubmit="submit">

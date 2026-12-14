@@ -2,6 +2,7 @@
 const app = getApp()
 import Notify from '@vant/weapp/notify/notify';
 Page({
+  behaviors: [require('../../../behaviors/media')],
 
 	/**
 	 * 页面的初始数据
@@ -20,11 +21,24 @@ Page({
 	},
 	onLoad(options) {},
 	onShow() {
-		var user = wx.getStorageSync('user')
-		this.setData({
-			info: user
+		var that = this
+		app.ensureSession().then(function () {
+			var user = wx.getStorageSync('user') || {}
+			that.setData({
+				info: user
+			})
+			if (user.id == null) {
+				that.setData({
+					loadModel: false
+				})
+				return
+			}
+			that.getall()
+		}).catch(function () {
+			that.setData({
+				loadModel: false
+			})
 		})
-		this.getall()
 	},
 	getall() {
 		var user = this.data.info

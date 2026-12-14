@@ -41,7 +41,7 @@ export default {
       dialog: false,
       loading: false,
       time:0,
-     baseUrl:"http://fileapi.ems.copyctrl.top/data/upload/images/"
+     baseUrl:"/api/file/media/images/"
     }
   },
   computed:{

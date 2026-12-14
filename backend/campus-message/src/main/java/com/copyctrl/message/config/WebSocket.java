@@ -1,6 +1,8 @@
 package com.copyctrl.message.config;
 
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
+import com.copyctrl.campus.common.constant.HttpConstant;
 import com.copyctrl.campus.common.constant.RedisConstant;
 import com.copyctrl.campus.common.domain.LeaveMessages;
 import com.copyctrl.campus.common.domain.Message;
@@ -22,7 +24,7 @@ import java.util.concurrent.Future;
 
 @Slf4j
 @Component
-@ServerEndpoint("/websocket/{userId}")
+@ServerEndpoint(value = "/websocket/{userId}", configurator = WebSocketTokenConfigurator.class)
 public class WebSocket {
 
     /**
@@ -68,6 +70,10 @@ public class WebSocket {
      */
     @OnOpen
     public void onOpen(@PathParam("userId") String userId, Session session) {
+        if (!sameLoginUser(userId, session)) {
+            rejectUnauthorized(session);
+            return;
+        }
         onlineNumber++;
         log.info("现在来连接的客户id：" + session.getId() + "用户id：" + userId);
         this.UserId = userId;
@@ -186,6 +192,33 @@ public class WebSocket {
 
     public static synchronized int getOnlineCount() {
         return onlineNumber;
+    }
+
+    /**
+     * 握手时用登录 token 查出 openid，再和路径里的用户 id 对照。对不上就拒绝连接。
+     */
+    private boolean sameLoginUser(String userId, Session session) {
+        if (redisTemplate == null || StrUtil.isBlank(userId)) {
+            return false;
+        }
+        Object tokenObj = session.getUserProperties().get(HttpConstant.AUTHORIZATION);
+        if (tokenObj == null || StrUtil.isBlank(tokenObj.toString())) {
+            return false;
+        }
+        String openid = redisTemplate.opsForValue().get(RedisConstant.TOKEN_KEY + tokenObj);
+        if (StrUtil.isBlank(openid)) {
+            return false;
+        }
+        Object mapped = redisTemplate.opsForHash().get(RedisConstant.ID_OPENID, userId);
+        return mapped != null && openid.equals(String.valueOf(mapped));
+    }
+
+    private void rejectUnauthorized(Session session) {
+        try {
+            session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "unauthorized"));
+        } catch (IOException e) {
+            log.info("拒绝未通过登录校验的握手");
+        }
     }
 
     public void getNotReadMessages() {

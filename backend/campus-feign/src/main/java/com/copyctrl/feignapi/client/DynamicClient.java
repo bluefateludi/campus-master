@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
  * @author:JH
  * @version:1.0
  */
-@FeignClient("localhost:8088/portal/dynamic")
+@FeignClient(name = "campusportal", contextId = "portalDynamicClient", path = "/portal/dynamic")
 public interface DynamicClient {
     @DeleteMapping("/{id}")
     public ApiResponse deleteDynamic(@PathVariable Integer id);

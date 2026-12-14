@@ -21,7 +21,7 @@
               <text class=" text-df padding">等级：{{user.level}}</text>
             </view>
             <view class="padding-top">
-              <text class="text-df padding" selectable> 账号：1556527833</text>
+              <text class="text-df padding" selectable>编号：{{user.id}}</text>
             </view>
             <view class="padding-top">
 
@@ -36,7 +36,7 @@
               <image src="/images/logo.png" class="radius" style="width:90px;height:90px"></image>
             </view>
             <view wx:else class="image radius fr" style="width:90px;height:90px;">
-              <image src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{user.icon}}" class="radius" style="width:90px;height:90px"></image>
+              <image src="{{fileApi}}/media/picture/{{user.icon}}" class="radius" style="width:90px;height:90px"></image>
             </view>
           </view>
           <view class="paddind-sm" wx:if="{{id!=userid}}">
@@ -72,8 +72,8 @@
   <view class="cu-item shadow">
     <view class="cu-list menu-avatar">
       <view class="cu-item">
-        <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(https://ossweb-img.qq.com/images/lol/web201310/skin/big10006.jpg);"></view>
-        <view class="cu-avatar round lg" wx:else style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.user.icon}});"></view>
+        <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
+        <view class="cu-avatar round lg" wx:else style="background-image:url({{fileApi}}/media/picture/{{item.user.icon}});"></view>
         <view class="content flex-sub">
           <view>{{item.user.name}}</view>
           <view class="text-gray text-sm flex justify-between">
@@ -86,7 +86,7 @@
       {{item.body}}
     </view>
     <view class="grid flex-sub padding-lr col-3 grid-square">
-      <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/images/{{item}});">
+      <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url({{fileApi}}/media/images/{{item}});">
       </view>
     </view>
     <view class="text-gray text-sm text-right padding">

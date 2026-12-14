@@ -13,7 +13,7 @@
 					<view class="text-cut">{{item.title}}</view>
 				</view>
 				<view class="content">
-					<image wx:if="{{item.pic!=null}}" src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.pic}}" mode="aspectFill"></image>
+					<image wx:if="{{item.pic!=null}}" src="{{fileApi}}/media/images/{{item.pic}}" mode="aspectFill"></image>
 					<view class="desc">
 						<view class="text-content"><rich-text nodes="{{item.summary}}"></rich-text></view>
 						<view>
@@ -23,3 +23,4 @@
 				</view>
 			</view>
 		</view>
+<view class="qh-empty" wx:if="{{!list || list.length==0}}">没有找到相关内容</view>

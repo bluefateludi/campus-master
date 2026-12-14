@@ -12,7 +12,7 @@ import java.util.Map;
  * @author:JH
  * @version:1.0
  */
-@FeignClient("localhost:7998/search")
+@FeignClient(name = "campussearch", path = "/search")
 public interface SearchClient {
     @PutMapping("/put/passage")
     public void add(@RequestBody Map<String,String> body);

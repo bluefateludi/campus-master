@@ -10,6 +10,7 @@ import com.copyctrl.campus.common.model.ApiResponse;
 import com.copyctrl.campus.portal.service.UserService;
 import com.copyctrl.model.CampUser;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -44,12 +45,16 @@ public class AuthorizationController {
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
 
+    @Value("${wx.miniapp.appid:}")
+    private String appid;
+
+    @Value("${wx.miniapp.secret:}")
+    private String secret;
+
     @GetMapping("/getTokenByCode/{code}")
     public ApiResponse getToken(@PathVariable String code) {
         ApiResponse resp = null;
         //先利用微信官方提供的接口用code换取openid
-        String appid = "wxb2d54648f1e54402";
-        String secret = "YOUR_WECHAT_APP_SECRET";
         String url = "https://api.weixin.qq.com/sns/jscode2session";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -62,7 +67,6 @@ public class AuthorizationController {
                 new HttpEntity<MultiValueMap<String, String>>(params, headers);
         String json = restTemplate.postForObject(url, request, String.class);
         Map result = JSONUtil.toBean(json, HashMap.class);
-        System.out.println(result);
         String openid = null;
         //在把用户信息加入数据库前先进行查询操作，若数据库无此人在进行操作，如果有直接使用openid
         if (result.containsKey("openid")) {
@@ -71,7 +75,6 @@ public class AuthorizationController {
             openid = result.get("openid").toString();
             //从redis中获取user，如果没有再从数据库中做查询操作
             String userJson = stringRedisTemplate.opsForValue().get(RedisConstant.USER_KEY + openid);
-            System.out.println("json:"+userJson);
             if (StrUtil.isBlank(userJson)) {
                 CampUser user = userService.findUserByOpenId(openid);
                 //从数据库未查到用户

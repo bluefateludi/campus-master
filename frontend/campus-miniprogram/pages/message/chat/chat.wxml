@@ -4,7 +4,7 @@
 	<view slot="backText">返回</view>
 	<view slot="content">{{friend.name}}</view>
 </cu-custom> -->
-<van-nav-bar fixed="{{true}}" title="{{friend.name}}" left-arrow bind:click-left="onClickLeft" color="black" custom-style="background-color:#fff0"/>
+<van-nav-bar fixed="{{true}}" title="{{friend.name}}" left-arrow bind:click-left="onClickLeft" custom-style="background-color:#ffffff"/>
 <view class="cu-chat" style="margin-top: 20%;" id="chatBody">
   <view wx:if="{{seemore}}"  class="padding-lr padding text-center ">
     <text class="text-grey" bindtap="gethistory">点击查看历史聊天记录</text>
@@ -19,11 +19,11 @@
           <text>{{item.message}}</text>
         </view>
       </view>
-      <view class="cu-avatar radius" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{user.icon}}); background-color: #ccc0" bindtap="gotoShow" data-id="{{user.id}}"></view>
+      <view class="cu-avatar radius" style="background-image:url({{fileApi}}/media/picture/{{user.icon}}); background-color: #ccc0" bindtap="gotoShow" data-id="{{user.id}}"></view>
       <view class="date">{{timeago.formatDate(item.time)}}</view>
     </view>
     <view class="cu-item" wx:else>
-      <view class="cu-avatar radius" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{friend.icon}});  background-color: #ccc0" bindtap="gotoShow" data-id="{{friend.id}}"></view>
+      <view class="cu-avatar radius" style="background-image:url({{fileApi}}/media/picture/{{friend.icon}});  background-color: #ccc0" bindtap="gotoShow" data-id="{{friend.id}}"></view>
       <view class="main">
         <view class="content shadow">
           <text>{{item.message}}</text>
@@ -43,6 +43,6 @@
     <view class="action" style="margin-right: 5px;">
       <text class="cuIcon-mail text-grey"></text>
     </view>
-    <button class="cu-btn bg-green shadow" form-type="submit">send</button>
+    <button class="cu-btn bg-blue shadow" form-type="submit">发送</button>
   </view>
 </form>

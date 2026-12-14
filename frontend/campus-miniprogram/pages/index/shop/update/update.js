@@ -24,10 +24,10 @@ Page({
 		var goods = JSON.parse(options.goods)
 		this.setData({
 			fileList: goods.pic == null ? [] : [{
-				url: "https://fileapi.wechat.copyctrl.top/data/upload/images/" + goods.pic
+				url: getApp().globalData.fileApi + '/media/images/' + goods.pic
 			}],
 			newArr:goods.pic == null ? [] : [{
-				url: "https://fileapi.wechat.copyctrl.top/data/upload/images/" + goods.pic
+				url: getApp().globalData.fileApi + '/media/images/' + goods.pic
 			}],
 			name:goods.name,
 			description:goods.description,

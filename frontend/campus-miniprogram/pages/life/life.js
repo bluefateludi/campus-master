@@ -2,6 +2,7 @@
 const app = getApp()
 import Notify from '@vant/weapp/notify/notify';
 Page({
+  behaviors: [require('../../behaviors/media')],
 
 	/**
 	 * 页面的初始数据

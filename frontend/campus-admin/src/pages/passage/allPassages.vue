@@ -16,7 +16,8 @@
         <el-form-item label="文章封面" label-width="80px">
           <el-upload
               class="upload-demo"
-              action="https://copyctrl.top:8089/file/dynamic"
+              action="/api/file/dynamic"
+              :headers="{token: token}"
               :on-preview="handlePreview"
               :on-remove="handleRemove"
               :before-remove="beforeRemove"
@@ -32,7 +33,8 @@
         <el-form-item label="文章配图" label-width="80px">
           <el-upload
               class="upload-demo"
-              action="https://copyctrl.top:8089/file/dynamic"
+              action="/api/file/dynamic"
+              :headers="{token: token}"
               :on-preview="handlePreview"
               :on-remove="handleRemove"
               :before-remove="beforeRemove"
@@ -80,7 +82,7 @@
                     <div class="block">
                       <el-image
                           style="width: 100px; height: 100px"
-                          :src="'https://fileapi.ems.copyctrl.top/data/upload/images/'+passage.pic"
+                          :src="'/api/file/media/images/'+passage.pic"
                           fit="contain"></el-image>
                     </div>
                   </div>

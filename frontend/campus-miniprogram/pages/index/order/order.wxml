@@ -1,5 +1,5 @@
 <!--pages/index/order/order.wxml-->
-<view class='cu-load load-modal' wx:if="{{loadModal}}">
+<view class='cu-load load-modal' wx:if="{{loadModel}}">
   <!-- <view class='cuIcon-emojifill text-orange'></view> -->
   <view class='gray-text'>加载中...</view>
 </view>
@@ -10,7 +10,7 @@
   <text>订单</text>
   </view>
 </cu-custom>
-<van-tabs animated color="black">
+<van-tabs animated color="#2871FA">
   <van-tab title="所有订单">
 		<view class="cu-card radius">
       <view class="cu-item radius" wx:for="{{all}}" wx:key="{{index}}">
@@ -30,7 +30,7 @@
 								<view wx:if="{{item.goods.pic!=null&&item.goods.pic!=''}}" class="padding-top">
                   <text class="text-df padding" > 配图：</text>
                   <view  class="image" style="width:90px;height:90px;margin-left: 20%;">
-                  <image src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.goods.pic}}"  style="width:90px;height:90px"></image>
+                  <image src="{{fileApi}}/media/images/{{item.goods.pic}}"  style="width:90px;height:90px"></image>
                 </view>
                 </view>
                 <view class="padding-top">
@@ -57,6 +57,7 @@
         </view>
       </view>
     </view>
+    <view class="qh-empty" wx:if="{{!loadModel && (!all || all.length==0)}}">暂无订单</view>
     <view style="height: 120rpx;"></view>
   </van-tab>
 	<van-tab title="待完成的订单">
@@ -78,7 +79,7 @@
 								<view wx:if="{{item.goods.pic!=null&&item.goods.pic!=''}}" class="padding-top">
                   <text class="text-df padding" > 配图：</text>
                   <view  class="image" style="width:90px;height:90px;margin-left: 20%;">
-                  <image src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.goods.pic}}"  style="width:90px;height:90px"></image>
+                  <image src="{{fileApi}}/media/images/{{item.goods.pic}}"  style="width:90px;height:90px"></image>
                 </view>
                 </view>
                 <view class="padding-top">
@@ -99,6 +100,7 @@
         </view>
       </view>
     </view>
+    <view class="qh-empty" wx:if="{{!loadModel && (!not || not.length==0)}}">暂无待完成订单</view>
     <view style="height: 120rpx;"></view>
   </van-tab>
 </van-tabs>

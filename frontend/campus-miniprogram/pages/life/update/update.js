@@ -31,7 +31,7 @@ Page({
 		//给图片加上前缀，组成fileList
 		let temp = []
 		let arrTemp=[]
-		let base_url = 'https://fileapi.wechat.copyctrl.top/data/upload/images/'
+		let base_url = getApp().globalData.fileApi + '/media/images/'
 		obj.pic.forEach((item) => {
 			if(item.length>3){
 				arrTemp.push(item)

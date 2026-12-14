@@ -1,12 +1,14 @@
+const config = require('./config.js')
 const callback = () => {};
 
 const initSocket = (option = {}) => {
-  const {
-    websocket_url,
-    websocket_token
-  } = option;
+  const websocket_url = option.websocket_url || config.websocketServer
+  const websocket_token = option.websocket_token || wx.getStorageSync('token')
   const socketTask = wx.connectSocket({
     url: websocket_url,
+    header: {
+      token: websocket_token
+    },
     success: function (res) {
       console.log(res);
     },

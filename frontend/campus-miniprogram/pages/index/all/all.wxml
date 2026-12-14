@@ -6,7 +6,7 @@
 	<view slot="backText">返回</view>
 	<view slot="content">所有资讯</view>
 </cu-custom>
-<van-tabs animated color="black">
+<van-tabs animated color="#2871FA">
 	<van-tab title="所有文章">
 		<scroll-view scroll-x class="bg-white nav" scroll-with-animation scroll-left="{{scrollLeft}}">
 			<view class="cu-item {{index==TabCur?'text-blue cur':''}}" wx:for="{{type}}" wx:key="{{index}}" bindtap="tabSelect" data-id="{{item.id}}">
@@ -19,7 +19,7 @@
 					<view class="text-cut">{{item.title}}</view>
 				</view>
 				<view class="content">
-					<image wx:if="{{item.pic!=null}}" src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.pic}}" mode="aspectFill"></image>
+					<image wx:if="{{item.pic!=null}}" src="{{fileApi}}/media/images/{{item.pic}}" mode="aspectFill"></image>
 					<view class="desc">
 						<view class="text-content">{{item.summary}}</view>
 						<view>
@@ -29,6 +29,7 @@
 				</view>
 			</view>
 		</view>
+		<view class="qh-empty" wx:if="{{!loadModal && (!passages || passages.length==0)}}">暂无资讯</view>
 		<view style="height: 120rpx;"></view>
 	</van-tab>
 	<van-tab title="猜你喜欢">
@@ -38,7 +39,7 @@
 					<view class="text-cut">{{item.title}}</view>
 				</view>
 				<view class="content">
-					<image wx:if="{{item.pic!=null}}" src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.pic}}" mode="aspectFill"></image>
+					<image wx:if="{{item.pic!=null}}" src="{{fileApi}}/media/images/{{item.pic}}" mode="aspectFill"></image>
 					<view class="desc">
 						<view class="text-content">{{item.summary}}</view>
 						<view>
@@ -48,5 +49,6 @@
 				</view>
 			</view>
 		</view>
+		<view class="qh-empty" wx:if="{{!loadModal && (!likes || likes.length==0)}}">暂无推荐</view>
 	</van-tab>
 </van-tabs>

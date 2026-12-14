@@ -2,14 +2,14 @@
   <view slot="content">功能说明</view>
 </cu-custom>
 <view class='margin-xl bg-white padding-xl radius shadow-lg'>
-  <view class='text-center margin-bottom text-lg  text-grey'>Campus校园墙</view>
+  <view class='text-center margin-bottom text-lg  text-grey'>青禾校园</view>
   <view class='text-content'>
     <text>
-(1) 实时聊天。用户不必再借助第三方社交工具进行通信；
-(2) 校园新闻资讯。由管理员维护资讯数据，确保用户得到的信息真实、可靠，在遵守社区文明的前提下可以自由评论，可多级评论。
-(3)   发布动态。方便在平台内分享大学生活日常，构建丰富多彩的朋友圈。
-(4)  互助答疑。用户可以针对校园内某个问题进行提问，知情用户可以进行答疑。
-(5)  失物招领等一系列便利大学生活的实用功能。
+(1) 消息。和好友收发文字消息。
+(2) 校园资讯。由管理员维护资讯，可以评论和回复。
+(3) 校园圈。发布图文动态，可以点赞和评论。
+(4) 校园互助。发布问题，其他人可以回答。
+(5) 失物招领、二手集市和交友广场。
 
     </text>
   </view>

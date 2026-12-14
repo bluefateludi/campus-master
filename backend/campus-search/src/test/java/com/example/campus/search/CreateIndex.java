@@ -55,7 +55,7 @@ public class CreateIndex {
     @BeforeEach
     void setUp() {
         client = new RestHighLevelClient(RestClient.builder(
-                HttpHost.create("http://1.14.107.219:9200")
+                HttpHost.create("http://localhost:9200")
         ));
     }
 

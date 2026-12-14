@@ -4,6 +4,7 @@ const app = getApp()
 import Notify from '@vant/weapp/notify/notify';
 import pinyin from "wl-pinyin"
 Page({
+  behaviors: [require('../../behaviors/media')],
 	/**
 	 * 页面的初始数据
 	 */
@@ -27,7 +28,8 @@ Page({
 		this.getAllfriends()
 	},
 	onLoad() {
-		var user = wx.getStorageSync('user')
+		app.ensureSession().then(() => {
+		var user = wx.getStorageSync('user') || {}
 		this.setData({
 			user: user
 		})
@@ -103,6 +105,7 @@ Page({
 		} else {
 			//提示登录并跳转到个人中心
 		}
+		}).catch(() => {})
 
 	},
 	getAllfriends() {

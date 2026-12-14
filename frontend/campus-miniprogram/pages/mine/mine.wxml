@@ -2,10 +2,10 @@
   <view class='gray-text'>加载中...</view>
 </view>
 <van-notify id="van-notify" />
-<scroll-view scroll-y class="scrollPage">
-  <view class="UCenter-bg">
+<scroll-view scroll-y class="scrollPage qh-page">
+  <view class="UCenter-bg qh-profile">
     <image wx:if="{{userInfo.icon==null}}" src="/images/logo.png" class="png" mode="widthFix" style="height: 85px;width: 85px;" bindtap="gotoShow"></image>
-    <image wx:else src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{userInfo.icon}}" class="cu-avatar round" mode="aspectFit" style="height: 85px;width: 85px; background-color: #ccc0;" bindtap="gotoShow"></image>
+    <image wx:else src="{{fileApi}}/media/picture/{{userInfo.icon}}" class="cu-avatar round" mode="aspectFit" style="height: 85px;width: 85px; background-color: #ccc0;" bindtap="gotoShow"></image>
     <view class="text-xl text-grey">{{userInfo.name}}
       <text class="text-df"></text>
     </view>

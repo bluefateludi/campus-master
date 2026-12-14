@@ -7,10 +7,10 @@
 <cu-custom bgColor="bg-white" isBack="{{true}}">
 	<view slot="backText">返回</view>
 	<view slot="content">
-		<text>失物中心</text>
+		<text>失物招领</text>
 	</view>
 </cu-custom>
-<van-tabs animated color="black">
+<van-tabs animated color="#2871FA">
 	<van-tab title="拾物">
 		<view class="cu-bar bg-white solid-bottom ">
 			<view class="action">
@@ -38,7 +38,7 @@
 								<view wx:if="{{item.pic!=null&&item.pic!=''}}" class="padding-top">
 									<text class="text-df padding"> 配图：</text>
 									<view class="image" style="width:90px;height:90px;margin-left: 20%;">
-										<image src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.pic}}" style="width:90px;height:90px"></image>
+										<image src="{{fileApi}}/media/picture/{{item.pic}}" style="width:90px;height:90px"></image>
 									</view>
 								</view>
 								<view class="padding-top" wx:if="{{item.uid!=info.id&&item.done!=1}}">
@@ -88,7 +88,7 @@
 								<view wx:if="{{item.pic!=null&&item.pic!=''}}" class="padding-top">
 									<text class="text-df padding"> 配图：</text>
 									<view class="image" style="width:90px;height:90px;margin-left: 20%;">
-										<image src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.pic}}" style="width:90px;height:90px"></image>
+										<image src="{{fileApi}}/media/picture/{{item.pic}}" style="width:90px;height:90px"></image>
 									</view>
 								</view>
 								<view class="padding-top" wx:if="{{item.uid!=info.id&&item.done==0}}">
@@ -141,7 +141,7 @@
 								<view wx:if="{{item.pic!=null&&item.pic!=''}}" class="padding-top">
 									<text class="text-df padding"> 配图：</text>
 									<view class="image" style="width:90px;height:90px;margin-left: 20%;">
-										<image src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.pic}}" style="width:90px;height:90px"></image>
+										<image src="{{fileApi}}/media/picture/{{item.pic}}" style="width:90px;height:90px"></image>
 									</view>
 								</view>
 								<view class="padding-top" wx:if="{{item.done==0}}">
@@ -177,7 +177,7 @@
 								<view wx:if="{{item.pic!=null&&item.pic!=''}}" class="padding-top">
 									<text class="text-df padding"> 配图：</text>
 									<view class="image" style="width:90px;height:90px;margin-left: 20%;">
-										<image src="https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.pic}}" style="width:90px;height:90px"></image>
+										<image src="{{fileApi}}/media/picture/{{item.pic}}" style="width:90px;height:90px"></image>
 									</view>
 								</view>
 								<view class="padding-top" wx:if="{{item.done==0}}">

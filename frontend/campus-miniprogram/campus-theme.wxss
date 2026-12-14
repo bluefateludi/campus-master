@@ -1,0 +1,312 @@
+page {
+  font-family: "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  color: #18243b;
+  background: #f4f6fa;
+}
+
+.qh-page {
+  min-height: 100vh;
+  padding: 0 28rpx 140rpx;
+  box-sizing: border-box;
+}
+
+.qh-home {
+  background: linear-gradient(161deg, #d6eaff, transparent 30%), linear-gradient(#eaf4ff, #f4f6fa 42%);
+}
+
+.qh-brand {
+  font-size: 42rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  padding: 12rpx 8rpx 0;
+}
+
+.qh-card {
+  background: #fff;
+  border-radius: 32rpx;
+  margin-top: 24rpx;
+  box-shadow: 0 4rpx 18rpx rgba(66, 84, 122, 0.04);
+  overflow: hidden;
+}
+
+.qh-hero {
+  height: 282rpx;
+  border-radius: 32rpx;
+  overflow: hidden;
+  margin-top: 8rpx;
+}
+
+.qh-hero image {
+  width: 100%;
+  height: 282rpx;
+}
+
+.qh-grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 28rpx 8rpx 12rpx;
+}
+
+.qh-grid-item {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 28rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.qh-grid-item image {
+  width: 76rpx;
+  height: 76rpx;
+  margin-bottom: 12rpx;
+}
+
+.qh-notice {
+  display: flex;
+  align-items: center;
+  height: 90rpx;
+  margin: 0 28rpx;
+  border-top: 1rpx solid #e7edf5;
+  font-size: 24rpx;
+  color: #55627a;
+}
+
+.qh-notice-label {
+  color: #2871fa;
+  font-size: 26rpx;
+  font-weight: 700;
+  font-style: italic;
+  margin-right: 16rpx;
+  padding-right: 16rpx;
+  border-right: 1rpx solid #dde4ef;
+  flex: none;
+}
+
+.qh-news {
+  padding: 28rpx 30rpx 8rpx;
+}
+
+.qh-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.qh-title {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.qh-story {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 0;
+  border-top: 1rpx solid #e7edf5;
+}
+
+.qh-story-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.55;
+  margin-bottom: 8rpx;
+}
+
+.qh-story image {
+  width: 188rpx;
+  height: 136rpx;
+  border-radius: 20rpx;
+  margin-left: 20rpx;
+  flex: none;
+}
+
+.qh-dim {
+  color: #8b97ab;
+  font-size: 22rpx;
+}
+
+.qh-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.qh-fab {
+  position: fixed;
+  right: 36rpx;
+  bottom: 180rpx;
+  z-index: 20;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 48rpx;
+  background: #2871fa;
+  color: #fff;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(40, 113, 250, 0.35);
+}
+
+.qh-profile {
+  display: flex;
+  align-items: center;
+  padding: 30rpx 10rpx 20rpx;
+}
+
+.qh-profile image {
+  width: 134rpx;
+  height: 134rpx;
+  border-radius: 50%;
+  border: 6rpx solid #fff;
+  margin-right: 24rpx;
+}
+
+.cu-card.article.qh-goods {
+  width: 48%;
+  display: inline-block;
+  vertical-align: top;
+  margin: 12rpx 1% !important;
+  border-radius: 32rpx;
+  overflow: hidden;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.cu-card.article.qh-goods > .cu-item > .content {
+  flex-direction: column;
+  padding: 0 16rpx 8rpx;
+}
+
+.cu-card.article.qh-goods > .cu-item > .content > image {
+  width: 100%;
+  height: 280rpx;
+  margin: 0 0 12rpx;
+}
+
+.qh-price {
+  color: #ff6247;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.cu-card .cu-item {
+  border-radius: 32rpx;
+}
+
+page {
+  --button-primary-background-color: #2871fa;
+  --button-primary-border-color: #2871fa;
+  --tabs-bottom-bar-color: #2871fa;
+  --radio-checked-icon-color: #2871fa;
+  --checkbox-checked-icon-color: #2871fa;
+  --nav-bar-title-text-color: #18243b;
+  --nav-bar-icon-color: #18243b;
+}
+
+.cu-custom .cu-bar {
+  color: #18243b;
+  box-shadow: none;
+  border-bottom: 1rpx solid #eef1f6;
+}
+
+.cu-custom .content {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.cu-card.article.no-card:not(.qh-goods),
+.cu-card.dynamic.no-card,
+.cu-card.radius {
+  margin: 24rpx 28rpx;
+  background: #fff;
+  border-radius: 32rpx;
+  overflow: hidden;
+}
+
+.cu-card.article > .cu-item .title {
+  height: auto;
+  line-height: 1.45;
+  font-size: 30rpx;
+  padding: 24rpx 28rpx 8rpx;
+}
+
+.cu-card.article > .cu-item .content > image {
+  width: 188rpx;
+  height: 136rpx;
+  border-radius: 20rpx;
+}
+
+.margin.bg-white.padding-xl,
+.margin-xl.bg-white.padding-xl {
+  margin: 24rpx 28rpx;
+  border-radius: 32rpx;
+  box-shadow: 0 4rpx 18rpx rgba(66, 84, 122, 0.04);
+}
+
+.text-content {
+  line-height: 1.7;
+  font-size: 28rpx;
+  color: #18243b;
+}
+
+.cu-btn.bg-black,
+.cu-btn.bg-green,
+.cu-btn.bg-blue,
+.cu-btn.bg-yellow {
+  background-color: #2871fa;
+  color: #fff;
+  border-radius: 24rpx;
+}
+
+.cu-btn.bg-grey {
+  background-color: #edf4ff;
+  color: #2871fa;
+}
+
+.cu-tag.bg-blue.light {
+  background-color: #edf4ff;
+  color: #2871fa;
+}
+
+.cu-chat .cu-item.self .main .content {
+  background-color: #2871fa;
+  color: #fff;
+}
+
+.cu-chat {
+  padding-bottom: 160rpx;
+}
+
+.cu-bar.foot.input {
+  background: #fff;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+form .cu-form-group {
+  background: #fff;
+  margin: 24rpx 28rpx 0;
+  border-radius: 32rpx;
+}
+
+form .padding.flex.flex-direction {
+  padding: 28rpx;
+}
+
+.qh-people > .cu-item {
+  margin: 16rpx 28rpx;
+  border-radius: 32rpx;
+  background: #fff;
+}
+
+.qh-empty {
+  padding: 80rpx 28rpx;
+  text-align: center;
+  color: #8b97ab;
+  font-size: 26rpx;
+}

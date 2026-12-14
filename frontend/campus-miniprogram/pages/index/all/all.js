@@ -3,6 +3,7 @@
 import Notify from '@vant/weapp/notify/notify';
 const app = getApp()
 Page({
+  behaviors: [require('../../../behaviors/media')],
   data: {
     //搜索内容
     value: '',

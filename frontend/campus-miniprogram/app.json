@@ -34,10 +34,10 @@
     "pages/mine/about/about"
 	],
 	"window": {
-		"navigationBarBackgroundColor": "#39b54a",
-		"navigationBarTitleText": "校疫行",
+		"navigationBarBackgroundColor": "#ffffff",
+		"navigationBarTitleText": "青禾校园",
 		"navigationStyle": "custom",
-		"navigationBarTextStyle": "white"
+		"navigationBarTextStyle": "black"
 	},
 	"sitemapLocation": "sitemap.json",
 	"usingComponents": {
@@ -80,9 +80,9 @@
 	},
 	"tabBar": {
 		"custom": true,
-		"color": "#000000",
-		"selectedColor": "#000000",
-		"backgroundColor": "#000000",
+		"color": "#8b97ab",
+		"selectedColor": "#2871FA",
+		"backgroundColor": "#ffffff",
 		"list": [{
 				"pagePath": "pages/index/index"
 			},

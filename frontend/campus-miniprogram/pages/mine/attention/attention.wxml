@@ -6,9 +6,9 @@
 <cu-custom bgColor="bg-white" isBack="{{true}}">
   <view slot="content">关注列表</view>
 </cu-custom>
-<view class="cu-list menu-avatar">
+<view class="cu-list menu-avatar qh-people">
     <view class="cu-item " wx:for="{{userList}}" wx:key="{{index}}">
-      <view class="cu-avatar radius lg" style="background-image:url(https://fileapi.wechat.copyctrl.top/data/upload/picture/{{item.icon}});background-color: #d2691e00;"
+      <view class="cu-avatar radius lg" style="background-image:url({{fileApi}}/media/picture/{{item.icon}});background-color: #d2691e00;"
 			
 			></view>
       <view class="content">
@@ -24,3 +24,4 @@
       </view>
     </view>
 </view>
+<view class="qh-empty" wx:if="{{!loadModal && (!userList || userList.length==0)}}">暂无关注</view>

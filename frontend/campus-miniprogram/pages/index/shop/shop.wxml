@@ -6,28 +6,28 @@
 <cu-custom bgColor="bg-white" isBack="{{true}}">
   <view slot="backText">返回</view>
   <view slot="content">
-    <text>跳蚤市场</text>
+    <text>二手集市</text>
   </view>
 </cu-custom>
-<van-tabs animated color="black">
+<van-tabs animated color="#2871FA">
   <van-tab title="所有商品">
     <view class="cu-bar bg-white solid-bottom ">
       <view class="action">
         <text class="cuIcon-title text-orange "></text> 所有商品
       </view>
     </view>
-    <view class="cu-card article no-card" style="margin-bottom: 1px;" wx:for="{{all}}" wx:key="{{index}}" data-id="{{item.id}}">
+    <view class="cu-card article no-card qh-goods" style="margin-bottom: 1px;" wx:for="{{all}}" wx:key="{{index}}" data-id="{{item.id}}">
       <view class="cu-item shadow">
         <view class="title">
           <view class="text-cut">{{item.name}}</view>
         </view>
         <view class="content">
-          <image wx:if="{{item.pic!=null}}" src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.pic}}" mode="aspectFill"></image>
+          <image wx:if="{{item.pic!=null}}" src="{{fileApi}}/media/images/{{item.pic}}" mode="aspectFill"></image>
           <view class="desc">
             <view class="text-show">
               物品描述：{{item.description}}
             </view>
-            <view class="text-show">物品单价：{{item.price}}\n</view>
+            <view class="text-show">物品单价：<text class="qh-price">{{item.price}}</text>\n</view>
             <view class="text-show">剩余数量：{{item.number}}</view>
             <view class="text-show">发布时间：{{item.time}}</view>
           </view>
@@ -49,18 +49,18 @@
         <text class="cuIcon-title text-green "></text> 在售商品
       </view>
     </view>
-    <view class="cu-card article no-card" style="margin-bottom: 1px;" wx:for="{{onSale}}" wx:key="{{index}}" data-id="{{item.id}}">
+    <view class="cu-card article no-card qh-goods" style="margin-bottom: 1px;" wx:for="{{onSale}}" wx:key="{{index}}" data-id="{{item.id}}">
       <view class="cu-item shadow">
         <view class="title">
           <view class="text-cut">{{item.name}}</view>
         </view>
         <view class="content">
-          <image wx:if="{{item.pic!=null}}" src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.pic}}" mode="aspectFill"></image>
+          <image wx:if="{{item.pic!=null}}" src="{{fileApi}}/media/images/{{item.pic}}" mode="aspectFill"></image>
           <view class="desc">
             <view class="text-show">
               物品描述：{{item.description}}
             </view>
-            <view class="text-show">物品单价：{{item.price}}\n</view>
+            <view class="text-show">物品单价：<text class="qh-price">{{item.price}}</text>\n</view>
             <view class="text-show">剩余数量：{{item.number}}</view>
             <view class="text-show">发布时间：{{item.time}}</view>
           </view>
@@ -85,18 +85,18 @@
         <button class="cu-btn bg-green shadow" bindtap="gotoadd">发布</button>
       </view>
     </view>
-    <view class="cu-card article no-card" style="margin-bottom: 1px;" wx:for="{{mine}}" wx:key="{{index}}" data-id="{{item.id}}">
+    <view class="cu-card article no-card qh-goods" style="margin-bottom: 1px;" wx:for="{{mine}}" wx:key="{{index}}" data-id="{{item.id}}">
       <view class="cu-item shadow">
         <view class="title">
           <view class="text-cut">{{item.name}}</view>
         </view>
         <view class="content">
-          <image wx:if="{{item.pic!=null}}" src="https://fileapi.wechat.copyctrl.top/data/upload/images/{{item.pic}}" mode="aspectFill"></image>
+          <image wx:if="{{item.pic!=null}}" src="{{fileApi}}/media/images/{{item.pic}}" mode="aspectFill"></image>
           <view class="desc">
             <view class="text-show">
               物品描述：{{item.description}}
             </view>
-            <view class="text-show">物品单价：{{item.price}}\n</view>
+            <view class="text-show">物品单价：<text class="qh-price">{{item.price}}</text>\n</view>
             <view class="text-show">剩余数量：{{item.number}}</view>
             <view class="text-show">发布时间：{{item.time}}</view>
           </view>
