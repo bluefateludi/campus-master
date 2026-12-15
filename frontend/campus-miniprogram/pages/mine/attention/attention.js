@@ -33,7 +33,7 @@ Page({
 			url: app.globalData.apiUrl + "/follow/attention",
 			method: 'GET',
 		}).then(res => {
-			if (res.statusCode == 200) {
+			if (res.statusCode === 200 && res.data.code === 200) {
 				this.setData({
           userList:res.data.data,
           loadModal:false
@@ -54,14 +54,14 @@ Page({
       follow: e.target.dataset.id
     })
     app.request({
-      url: app.globalData.apiUrl + "/follow/" + json,
+      url: app.globalData.apiUrl + "/follow/" + encodeURIComponent(json),
       method: 'DELETE',
     }).then(res => {
-      if (res.statusCode == 200) {
+      if (res.statusCode === 200 && res.data.code === 200) {
         this.setData({
           followed: false
         })
-				Notify('通知内容');
+				Notify('已取消关注');
 				this.getAll()
       } else {
         Notify('服务错误，稍后重试');

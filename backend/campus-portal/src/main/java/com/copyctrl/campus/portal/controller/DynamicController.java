@@ -34,6 +34,10 @@ public class DynamicController {
     public ApiResponse add(@RequestBody String dynamic, HttpServletRequest request) {
         Map map = JSONUtil.toBean(dynamic, Map.class);
         CampDynamic bean = JSONUtil.toBean(map.get("dynamic").toString(), CampDynamic.class);
+        if (cn.hutool.core.util.StrUtil.isBlank(bean.getBody()) &&
+                (bean.getPic() == null || JSONUtil.parseArray(bean.getPic()).isEmpty())) {
+            return ApiResponse.ofFailure("请填写文字或添加图片");
+        }
         String openid = request.getHeader(HttpConstant.USER);
         //从请求头中获取openid,转换成id存入redis中
         String userJson = redisTemplate.opsForValue().get(RedisConstant.USER_KEY + openid);

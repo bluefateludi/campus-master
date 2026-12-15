@@ -1,65 +1,64 @@
-<!--pages/message/message.wxml-->
-<view class='cu-load load-modal' wx:if="{{loadModal}}">
-  <view class='gray-text'>加载中...</view>
-</view>
-<wxs src="./message.wxs" module="util"></wxs>
-<wxs src="./chat/timeago.wxs" module="timeago"></wxs>
+<wxs src="./message.wxs" module="util" />
+<wxs src="./chat/timeago.wxs" module="timeago" />
 <van-notify id="van-notify" />
-<van-nav-bar title="{{title}}" />
-<van-tabs color="#2871FA" animated bind:click="onClick">
-  <van-tab title="好友">
-    <van-index-bar index-list="{{indexList}}">
-      <view wx:for="{{indexList}}" wx:key="{{index}}">
-        <van-index-anchor index="{{item}}" />
-        <view class="cu-list menu-avatar">
-          <view class="cu-item" wx:for="{{friends[item]}}" wx:key="index">
-            <image class="cu-avatar  round lg" wx:if="{{item.icon==null}}" src="/images/logo.png" style="height: 47px;width: 47px; background-color: #ccc0;" bindtap="gotoShow" data-id="{{item.id}}">
-            </image>
-            <image class="cu-avatar round lg" wx:else src="{{fileApi}}/media/picture/{{item.icon}}" style="height: 47px;width: 47px; background-color: #ccc0;" bindtap="gotoShow" data-id="{{item.id}}"></image>
-            <view class="content">
-              <view class="text-grey margin-left-xs">{{item.name}}</view>
-              <view class="text-gray text-sm flex">
-                <text wx:if="{{util.getindexOf(online,item.id)}}" class="text-cut">
-                  <text  class="cuIcon-title text-green "></text> 在线 
-                </text>
-                <text wx:else class="text-cut">
-                  <text  class="cuIcon-title text-red  "></text> 离线
-                </text>
+<view class="ui-screen">
+  <view class="ui-header" style="padding-top:{{uiStatus}}px"><view class="ui-header-line" style="height:{{uiNav}}px">消息</view></view>
+  <view class="ui-tabs">
+    <view class="ui-tab {{!unreadTab ? 'ui-tab-current' : ''}}" bindtap="onClick" data-tab="friends">好友</view>
+    <view class="ui-tab {{unreadTab ? 'ui-tab-current' : ''}}" bindtap="onClick" data-tab="unread">
+      未读消息<text class="msg-badge" wx:if="{{unreadCount}}">{{unreadCount}}</text>
+    </view>
+  </view>
+  <view class="ui-wait" wx:if="{{loadModal}}">加载中…</view>
+  <view class="ui-pane" wx:elif="{{!unreadTab}}">
+    <view class="ui-card friend-guide">
+      <view class="ui-bold">添加好友</view>
+      <view class="ui-muted">在对方主页点「关注」，互相关注后就能在这里私聊。</view>
+      <view class="ui-ops">
+        <navigator class="ui-action ui-solid" url="/pages/mine/follow/follow">看粉丝 · 去回关</navigator>
+        <navigator class="ui-action" url="/pages/index/friend/friend">去交友广场</navigator>
+      </view>
+    </view>
+    <van-index-bar wx:if="{{indexList.length}}" index-list="{{indexList}}" sticky="{{false}}" highlight-color="#2871fa">
+      <view wx:for="{{indexList}}" wx:key="*this" wx:for-item="group">
+        <van-index-anchor index="{{group}}" />
+        <view class="ui-card ui-menu contact-group">
+          <view class="ui-list-row" wx:for="{{friends[group]}}" wx:key="id">
+            <image class="ui-avatar" mode="aspectFill" src="{{item.icon ? fileApi + '/media/picture/' + item.icon : '/images/ui/person.png'}}" bindtap="gotoShow" data-id="{{item.id}}" />
+            <view class="ui-grow" bindtap="gotoShow" data-id="{{item.id}}">
+              <view class="ui-bold ui-cut">{{item.name}}</view>
+              <view class="ui-time ui-cut" wx:if="{{messages[item.id].length}}">{{messages[item.id][messages[item.id].length - 1].message}}</view>
+              <view class="ui-time ui-row" wx:else>
+                <view class="online {{util.getindexOf(online,item.id) ? 'online-now' : ''}}"></view>
+                {{util.getindexOf(online,item.id) ? '在线' : '离线'}}
               </view>
             </view>
-            <view class="action">
-              <view class="text-grey text-xs">等级:{{item.level}}</view>
-              <button wx:if="{{item.id!=user.id}}" class="cu-btn sm bg-green" style="margin-top: 5px;" bindtap="gotoChat" data-id="{{item}}">
-              <text class="cuIcon-comment">私聊</text>
-              </button>
-              <view wx:else class="text-grey text-xs">(自己)</view>
-            </view>
+            <view wx:if="{{item.id != user.id}}" class="ui-action" bindtap="gotoChat" data-id="{{item}}">{{messages[item.id].length ? '查看消息' : '私聊'}}</view>
+            <text wx:else class="ui-muted">我</text>
           </view>
         </view>
       </view>
-      <view style="height: 120rpx;"></view>
     </van-index-bar>
-
-  </van-tab>
-  <van-tab title="未读消息">
-	  <view class="cu-list menu-avatar">
-    <view class="cu-item" style="margin-bottom: 1px;" wx:for="{{messages}}" wx:for-index="key" wx:key="key" bindtap="gotoChat"  data-id="{{friendsDTO[key]}}" wx:if="{{messages[key]!=undefined}}">
-      <view class="cu-avatar round lg" style="background-image:url({{fileApi}}/media/picture/{{friendsDTO[key].icon}}); background-color: #ccc0"></view>
-      <view class="content">
-        <view class="text-grey">{{friendsDTO[key].name}} </view>
-        <view class="text-gray text-sm flex">
-          <text class="text-cut">
-							<text class="cuIcon-infofill text-red  margin-right-xs"></text>{{messages[key]
-							[0].message}}
-          </text>
+    <view class="ui-empty" wx:if="{{!indexList.length}}"><image src="/images/home/brand.png" />还没有好友，去交友广场认识同学吧</view>
+  </view>
+  <view class="ui-pane" wx:else>
+    <view class="ui-card ui-menu" wx:if="{{unreadCount}}">
+      <block wx:for="{{threadIds}}" wx:for-item="key" wx:key="*this">
+        <view class="ui-list-row" bindtap="gotoChat" data-id="{{friendsDTO[key]}}" data-uid="{{key}}">
+          <image class="ui-avatar" mode="aspectFill" src="{{friendsDTO[key].icon ? fileApi + '/media/picture/' + friendsDTO[key].icon : '/images/ui/person.png'}}"  />
+          <view class="ui-grow">
+            <view class="ui-between">
+              <text class="ui-bold ui-cut">{{friendsDTO[key].name || '校园用户 ' + key}}</text>
+              <text class="ui-time">{{timeago.formatDate2(messages[key][messages[key].length-1].time)}}</text>
+            </view>
+            <view class="ui-between">
+              <text class="ui-muted ui-cut">{{messages[key][messages[key].length-1].message}}</text>
+              <text class="msg-badge">{{messages[key].length}}</text>
+            </view>
+          </view>
         </view>
-      </view>
-      <view class="action">
-        <view class="text-grey text-xs">{{timeago.formatDate2(messages[key][0].time)}}</view>
-        <view class="cu-tag round bg-red sm">{{messages[key].length}}</view>
-      </view>
+      </block>
     </view>
-		</view>
-    <view style="height: 120rpx;"></view>
-  </van-tab>
-</van-tabs>
+    <view class="ui-empty" wx:if="{{!unreadCount}}"><image src="/images/home/brand.png" />没有未读消息</view>
+  </view>
+</view>

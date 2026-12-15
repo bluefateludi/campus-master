@@ -1,11 +1,9 @@
 package com.copyctrl.campus.portal.service.Impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.copyctrl.campus.common.constant.RedisConstant;
-import com.copyctrl.campus.common.constant.RedisKind;
 import com.copyctrl.campus.common.domain.*;
 import com.copyctrl.campus.portal.dto.DynamicDTO;
 import com.copyctrl.campus.portal.service.CommentService;
@@ -14,7 +12,6 @@ import com.copyctrl.campus.portal.util.RedisUtil;
 import com.copyctrl.mapper.CampDynamicMapper;
 import com.copyctrl.model.CampDynamic;
 import com.copyctrl.model.CampDynamicExample;
-import com.copyctrl.publisher.send.DataPublisher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -23,7 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author:JH
@@ -41,13 +37,39 @@ public class DynamicServiceImpl implements DynamicService {
     @Autowired
     CommentService commentService;
 
-    @Autowired
-    DataPublisher dataPublisher;
+    private DynamicDTO toDTO(CampDynamic dynamic) {
+        DynamicDTO dto = new DynamicDTO();
+        BeanUtil.copyProperties(dynamic, dto, "pic");
+        // 兼容旧版点赞写入的 [file.png,] 和无配图的 []。
+        String names = StrUtil.removeAll(StrUtil.nullToEmpty(dynamic.getPic()), '[', ']', '"');
+        dto.setPic(Arrays.stream(names.split(",")).map(String::trim)
+                .filter(StrUtil::isNotBlank).toArray(String[]::new));
+        return dto;
+    }
 
-    /**
-     * @param dynamic
-     * @return
-     */
+    private void cache(DynamicDTO dto) {
+        redisTemplate.opsForValue().set(RedisConstant.DYNAMIC_KEY + dto.getId(), JSONUtil.toJsonStr(dto));
+    }
+
+    private DynamicDTO loadPost(String id) {
+        String json = redisTemplate.opsForValue().get(RedisConstant.DYNAMIC_KEY + id);
+        if (StrUtil.isNotBlank(json)) {
+            DynamicDTO dto = JSONUtil.toBean(json, DynamicDTO.class);
+            if (dto.getUserId() != null) {
+                if (dto.getPic() == null || (dto.getPic().length == 1 && StrUtil.isBlank(dto.getPic()[0]))) {
+                    dto.setPic(new String[0]);
+                }
+                return dto;
+            }
+        }
+        // 索引可能先于旧版异步缓存到达，仅在数据库也没有这条动态时清理索引。
+        CampDynamic row = mapper.selectByPrimaryKey(Integer.valueOf(id));
+        if (row == null) return null;
+        DynamicDTO dto = toDTO(row);
+        cache(dto);
+        return dto;
+    }
+
     @Override
     public int addDynamic(CampDynamic dynamic) {
         dynamic.setCreateTime(new Date());
@@ -55,17 +77,8 @@ public class DynamicServiceImpl implements DynamicService {
         dynamic.setComments(0);
         int insert = mapper.insert(dynamic);
         if (insert == 1) {
-            DynamicDTO dynamicRedis = new DynamicDTO();
-            BeanUtil.copyProperties(dynamic, dynamicRedis, true);
-            String[] pics = StrUtil.removeAll(dynamic.getPic(), '[', ']').split(",");
-            pics = pics.length == 0 ? new String[]{} : Arrays.stream(pics).map(p -> p.replace("\"", "")).toArray(String[]::new);
-            dynamicRedis.setPic(pics);
-            RedisData data = RedisData.getRedisData(String.class, RedisKind.STRING, JSONUtil.toJsonStr(dynamicRedis), "set", RedisConstant.DYNAMIC_KEY + dynamic.getId());
-            SendData send = new SendData();
-            send.setDataType(true);
-            send.setRedisData(data);
-            dataPublisher.redisData(JSONUtil.toJsonStr(send));
-            //给所有粉丝推送动态id(异步多线程)
+            // 正文先写入，再发布索引，保证发布后立即返回列表也能读到。
+            cache(toDTO(dynamic));
             executePublish(dynamic.getUserId(), dynamic);
         }
         return insert;
@@ -81,16 +94,7 @@ public class DynamicServiceImpl implements DynamicService {
         example.createCriteria().andIdEqualTo(dynamic.getId());
         int i = mapper.updateByExampleSelective(dynamic, example);
         if (i == 1) {
-            DynamicDTO dynamicRedis = new DynamicDTO();
-            BeanUtil.copyProperties(dynamic, dynamicRedis, true);
-            String[] pics = StrUtil.removeAll(dynamic.getPic(), '[', ']').split(",");
-            pics = pics.length == 0 ? new String[]{} : Arrays.stream(pics).map(p -> p.replace("\"", "")).toArray(String[]::new);
-            dynamicRedis.setPic(pics);
-            RedisData data = RedisData.getRedisData(String.class, RedisKind.STRING, JSONUtil.toJsonStr(dynamicRedis), "set", RedisConstant.DYNAMIC_KEY + dynamic.getId());
-            SendData send = new SendData();
-            send.setDataType(true);
-            send.setRedisData(data);
-            dataPublisher.redisData(JSONUtil.toJsonStr(send));
+            cache(toDTO(mapper.selectByPrimaryKey(dynamic.getId())));
         }
         return i;
     }
@@ -113,124 +117,46 @@ public class DynamicServiceImpl implements DynamicService {
         return i;
     }
 
-    /**
-     * 获取自己/好友 的所有动态，待完善，同样开启分页
-     *
-     * @param userId
-     * @return
-     */
     @Override
-    public ScrollResult<DynamicDTO> getDynamics(Integer userId, Integer offset, Long max,Integer userId2) {
-        ScrollResult scrollResult = RedisUtil.getDynamicByPage(redisTemplate, RedisConstant.DYNAMIC_USER_WRITE + userId, max, offset, 10);
-        List<DynamicDTO> list = new ArrayList<>();
-        List<String> resultList = scrollResult.getList();
-        if (resultList != null) {
-            for (String o : resultList) {
-                String json = redisTemplate.opsForValue().get(RedisConstant.DYNAMIC_KEY + o);
-                DynamicDTO dynamicDTO = JSONUtil.toBean(json, DynamicDTO.class);
-                Integer id = dynamicDTO.getUserId();
-                if (id == null) {
-                    redisTemplate.opsForZSet().remove(RedisConstant.DYNAMIC_USER_WRITE + userId, o);
-                    continue;
-                }
-                User user = getUserById(id.toString());
-                dynamicDTO.setUser(user);
-                list.add(dynamicDTO);
-            }
-            //从redis中取出点赞动态列表
-            Set<String> likes = redisTemplate.opsForSet().members(RedisConstant.USER_LIKED_IDS + userId2);
-            if (likes.size() > 0) {
-                list = list.stream()
-                        .map(dynamicDTO -> {
-                            if (likes.contains(dynamicDTO.getId().toString())) {
-                                dynamicDTO.setLiked(1);
-                            } else {
-                                dynamicDTO.setLiked(0);
-                            }
-                            return dynamicDTO;
-                        }).collect(Collectors.toList());
-            } else {
-                list = list.stream().map(dynamicDTO -> {
-                    dynamicDTO.setLiked(0);
-                    return dynamicDTO;
-                }).collect(Collectors.toList());
-            }
-            scrollResult.setList(list);
-        }
-        return scrollResult;
+    public ScrollResult<DynamicDTO> getDynamics(Integer userId, Integer offset, Long max, Integer viewer) {
+        return page(RedisConstant.DYNAMIC_USER_WRITE + userId, offset, max, viewer);
     }
 
-    /**
-     * 获取关注好友的动态 用stream流进行按时间排序，如果想分页查询，就必须给每个用户开通一个“邮箱” 用于监听关注的人发布的动态，采用邮箱
-     * 就要在发布动态时做工作，会占用一定的内存。
-     * 如果不使用邮箱的话，每次点开“朋友圈”就会一次性加载出所有好友动态，数据多了会影响用户的体验
-     *
-     * @param userId
-     * @return
-     */
     @Override
-    public ScrollResult<DynamicDTO> getAllDynamics(Integer userId, Integer offset, Long score) {
-        ScrollResult scrollResult = RedisUtil.getDynamicByPage(redisTemplate, RedisConstant.DYNAMIC_USER_SAVE + userId, score, offset, 10);
+    public ScrollResult<DynamicDTO> getAllDynamics(Integer userId, Integer offset, Long max) {
+        return page(RedisConstant.DYNAMIC_USER_SAVE + userId, offset, max, userId);
+    }
+
+    private ScrollResult<DynamicDTO> page(String key, int offset, long max, Integer viewer) {
+        ScrollResult<String> ids = RedisUtil.getDynamicByPage(redisTemplate, key, max, offset, 10);
+        ScrollResult<DynamicDTO> result = new ScrollResult<>();
+        result.setOffset(ids.getOffset());
+        result.setMinTime(ids.getMinTime());
         List<DynamicDTO> list = new ArrayList<>();
-        List<String> resultList = scrollResult.getList();
-        if (resultList != null) {
-            for (String o : resultList) {
-                String json = redisTemplate.opsForValue().get(RedisConstant.DYNAMIC_KEY + o);
-                DynamicDTO dynamicDTO = JSONUtil.toBean(json, DynamicDTO.class);
-                Integer id = dynamicDTO.getUserId();
-                if (id == null) {
-                    redisTemplate.opsForZSet().remove(RedisConstant.DYNAMIC_USER_SAVE + userId, o);
-                    continue;
-                }
-                User user = getUserById(id.toString());
-                dynamicDTO.setUser(user);
-                list.add(dynamicDTO);
+        result.setList(list);
+        if (ids.getList() == null) return result;
+        Set<String> likes = redisTemplate.opsForSet().members(RedisConstant.USER_LIKED_IDS + viewer);
+        for (String id : ids.getList()) {
+            DynamicDTO dto = loadPost(id);
+            if (dto == null) {
+                redisTemplate.opsForZSet().remove(key, id);
+                continue;
             }
-            //从redis中取出点赞动态列表
-            Set<String> likes = redisTemplate.opsForSet().members(RedisConstant.USER_LIKED_IDS + userId);
-            if (likes.size() > 0) {
-                list = list.stream()
-                        .map(dynamicDTO -> {
-                            if (likes.contains(dynamicDTO.getId().toString())) {
-                                dynamicDTO.setLiked(1);
-                            } else {
-                                dynamicDTO.setLiked(0);
-                            }
-                            return dynamicDTO;
-                        }).collect(Collectors.toList());
-            } else {
-                list = list.stream().map(dynamicDTO -> {
-                    dynamicDTO.setLiked(0);
-                    return dynamicDTO;
-                }).collect(Collectors.toList());
-            }
-            scrollResult.setList(list);
+            dto.setUser(getUserById(dto.getUserId().toString()));
+            dto.setLiked(likes != null && likes.contains(id) ? 1 : 0);
+            list.add(dto);
         }
-        return scrollResult;
+        return result;
     }
 
     @Override
     public Long liked(String userId, String dynamicId) {
         Long add = redisTemplate.opsForSet().add(RedisConstant.USER_LIKED_IDS + userId, dynamicId);
         if (add != null && add == 1) {
-            //异步修改mysql，redis中的点赞数量
-            //直接执行updateDynamic
-            String json = redisTemplate.opsForValue().get(RedisConstant.DYNAMIC_KEY + dynamicId);
-            DynamicDTO dynamicDTO = JSONUtil.toBean(json, DynamicDTO.class);
-            StringBuffer pic = new StringBuffer("[");
-            String[] strings = dynamicDTO.getPic();
-            int length = strings.length;
-            for (int i = 0; i < length; i++) {
-                if (i != length) {
-                    pic.append(strings[i] + ",");
-                } else {
-                    pic.append(strings[i]);
-                }
-            }
-            pic.append("]");
-            CampDynamic dynamic = BeanUtil.copyProperties(dynamicDTO, CampDynamic.class);
-            dynamic.setPic(pic.toString());
-            dynamic.setLikes(dynamic.getLikes() + 1);
+            DynamicDTO dto = loadPost(dynamicId);
+            CampDynamic dynamic = new CampDynamic();
+            dynamic.setId(dto.getId());
+            dynamic.setLikes(dto.getLikes() + 1);
             updateDynamic(dynamic);
         }
         return add;
@@ -240,24 +166,10 @@ public class DynamicServiceImpl implements DynamicService {
     public Long cancel(String userId, String dynamicId) {
         Long remove = redisTemplate.opsForSet().remove(RedisConstant.USER_LIKED_IDS + userId, dynamicId);
         if (remove != null && remove == 1) {
-            //异步修改mysql，redis中的点赞数量
-            //直接执行updateDynamic
-            String json = redisTemplate.opsForValue().get(RedisConstant.DYNAMIC_KEY + dynamicId);
-            DynamicDTO dynamicDTO = JSONUtil.toBean(json, DynamicDTO.class);
-            StringBuffer pic = new StringBuffer("[");
-            String[] strings = dynamicDTO.getPic();
-            int length = strings.length;
-            for (int i = 0; i < length; i++) {
-                if (i != length) {
-                    pic.append(strings[i] + ",");
-                } else {
-                    pic.append(strings[i]);
-                }
-            }
-            pic.append("]");
-            CampDynamic dynamic = BeanUtil.copyProperties(dynamicDTO, CampDynamic.class);
-            dynamic.setPic(pic.toString());
-            dynamic.setLikes(dynamic.getLikes() - 1);
+            DynamicDTO dto = loadPost(dynamicId);
+            CampDynamic dynamic = new CampDynamic();
+            dynamic.setId(dto.getId());
+            dynamic.setLikes(dto.getLikes() - 1);
             updateDynamic(dynamic);
         }
         return remove;
@@ -302,7 +214,9 @@ public class DynamicServiceImpl implements DynamicService {
     public void executePublish(Integer userId, CampDynamic dynamic) {
         //取出所有粉丝id，循环把动态id插入收件箱
         Set<String> members = redisTemplate.opsForSet().members(RedisConstant.USER_IS_FOLLOWED + userId);
-        for (String member : members) {
+        Set<String> recipients = new HashSet<>(members);
+        recipients.add(userId.toString());
+        for (String member : recipients) {
             String key = RedisConstant.DYNAMIC_USER_SAVE + member;
             redisTemplate.opsForZSet().add(key, dynamic.getId().toString(), dynamic.getCreateTime().getTime());
         }

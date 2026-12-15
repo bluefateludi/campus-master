@@ -1,25 +1,27 @@
 -- 青禾校园演示数据。先执行 database/campus.sql 建表，再执行本文件。
 -- 可重复执行。会覆盖演示用的文章、公告、商品、失物、动态和 openid 以 shrek 开头的用户。
--- 不删除编号小于 101 的用户，以及这些用户自己的订单、地址和与演示用户无关的关系。
+-- 按演示账号的 openid 识别数据，保留普通用户及其关注关系，包括编号从 300 开始的新用户。
 -- 图片文件名对应 database/seed-media，运行时复制到 campus.file.root 下的 picture 与 images。
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 DELETE FROM camp_comment WHERE user LIKE 'shrek%';
-DELETE FROM camp_follow WHERE user_id >= 101 AND follow >= 101;
-DELETE FROM camp_score WHERE user_id >= 101;
-DELETE FROM camp_receive WHERE uid >= 101;
-DELETE FROM camp_get WHERE uid >= 101;
-DELETE FROM camp_order WHERE uid >= 101;
-DELETE FROM camp_address WHERE uid >= 101;
-DELETE FROM camp_friends WHERE uid >= 101;
-DELETE FROM camp_question WHERE uid >= 101;
-DELETE FROM camp_dynamic WHERE user_id >= 101;
+DELETE f FROM camp_follow f
+JOIN camp_user a ON a.id = f.user_id AND a.openid LIKE 'shrek%'
+JOIN camp_user b ON b.id = f.follow AND b.openid LIKE 'shrek%';
+DELETE FROM camp_score WHERE user_id IN (SELECT id FROM camp_user WHERE openid LIKE 'shrek%');
+DELETE FROM camp_receive WHERE uid IN (SELECT id FROM camp_user WHERE openid LIKE 'shrek%');
+DELETE FROM camp_get WHERE uid IN (SELECT id FROM camp_user WHERE openid LIKE 'shrek%');
+DELETE FROM camp_order WHERE uid IN (SELECT id FROM camp_user WHERE openid LIKE 'shrek%');
+DELETE FROM camp_address WHERE uid IN (SELECT id FROM camp_user WHERE openid LIKE 'shrek%');
+DELETE FROM camp_friends WHERE uid IN (SELECT id FROM camp_user WHERE openid LIKE 'shrek%');
+DELETE FROM camp_question WHERE uid IN (SELECT id FROM camp_user WHERE openid LIKE 'shrek%');
+DELETE FROM camp_dynamic WHERE user_id IN (SELECT id FROM camp_user WHERE openid LIKE 'shrek%');
 DELETE FROM camp_found;
 DELETE FROM camp_goods;
 DELETE FROM camp_announcement;
 DELETE FROM camp_passage;
-DELETE FROM camp_user WHERE id >= 101;
+DELETE FROM camp_user WHERE openid LIKE 'shrek%';
 DELETE FROM camp_kind WHERE id <= 6;
 INSERT INTO `camp_kind` (`id`, `name`, `create_time`) VALUES (1,'学院公告','2026-08-15 09:00:00'); INSERT INTO `camp_kind` (`id`, `name`, `create_time`) VALUES (2,'校园活动','2026-08-15 09:00:00'); INSERT INTO `camp_kind` (`id`, `name`, `create_time`) VALUES (3,'学习交流','2026-08-15 09:00:00'); INSERT INTO `camp_kind` (`id`, `name`, `create_time`) VALUES (4,'魂导科技','2026-08-15 09:00:00'); INSERT INTO `camp_kind` (`id`, `name`, `create_time`) VALUES (5,'生活服务','2026-08-15 09:00:00'); INSERT INTO `camp_kind` (`id`, `name`, `create_time`) VALUES (6,'学院风采','2026-08-15 09:00:00');
 
@@ -68,3 +70,35 @@ ALTER TABLE camp_follow AUTO_INCREMENT = 300;
 ALTER TABLE camp_announcement AUTO_INCREMENT = 300;
 ALTER TABLE camp_address AUTO_INCREMENT = 300;
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- 演示好友和会话。Portal 识别这两张表，为已有账号及首次登录的账号初始化。
+-- minutes 表示距首次初始化的分钟数。空消息列表表示只关注用户，等待回关。
+CREATE TABLE IF NOT EXISTS camp_demo_contact (
+  peer_id INT PRIMARY KEY,
+  messages JSON NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS camp_demo_inbox (
+  user_id INT NOT NULL,
+  peer_id INT NOT NULL,
+  started_ms BIGINT NOT NULL,
+  is_read BOOLEAN NOT NULL DEFAULT FALSE,
+  PRIMARY KEY (user_id, peer_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO camp_demo_contact (peer_id, messages) VALUES
+  (101, '[
+    {"minutes":150,"text":"昨天在湖边拍的照片我整理好了。"},
+    {"minutes":16,"text":"明早六点半去海神湖跑步吗？","unread":true},
+    {"minutes":12,"text":"我在南门等你，记得带水！","unread":true}
+  ]'),
+  (102, '[
+    {"minutes":90,"text":"我去图书馆找找有没有空位。"},
+    {"minutes":4,"text":"二楼靠窗还有两个座位，一起复习吗？","unread":true}
+  ]'),
+  (105, '[
+    {"minutes":1440,"text":"社团排练改到周五下午了。"},
+    {"minutes":120,"text":"教室也定好了，在艺术楼 302。"}
+  ]'),
+  (107, '[]')
+ON DUPLICATE KEY UPDATE messages = VALUES(messages);

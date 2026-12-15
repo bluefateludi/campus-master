@@ -1,53 +1,35 @@
-/**
- * TODO websocket封装
- * 2020年3月19日14:30:03
- */
 const config = require('./config.js')
-let sotk = null;
-let socketOpen = false;
+let socket
+let connected = false
+let receiver
 
-function ws_connect(reMsg, id) {
-  sotk = wx.connectSocket({
+function ws_connect(onMessage, id) {
+  receiver = onMessage
+  if (socket) return
+  const task = wx.connectSocket({
     url: config.websocketServer + id,
-    header: {
-      'content-type': 'application/json',
-      'token': wx.getStorageSync('token')
-    }
+    header: { token: wx.getStorageSync('token') },
+    complete() {}
   })
-  sotk.onOpen(res => {
-    socketOpen = true;
-    console.log('监听 WebSocket 连接打开事件。', res);
+  socket = task
+  task.onOpen(() => {
+    if (socket === task) connected = true
   })
-  sotk.onClose(onClose => {
-    socketOpen = false;
-    console.log('监听 WebSocket 连接关闭事件。', onClose)
-  })
-  sotk.onError(onError => {
-    socketOpen = true;
-    console.log('监听 WebSocket 错误。错误信息', onError)
-  })
-  // 收到消息
-  sotk.onMessage(onMessage => {
-    reMsg(onMessage.data);
-  })
-}
-
-function sendMsg(msg, success) {
-  if (socketOpen) {
-    sotk.send({
-      data: JSON.stringify(msg)
-		},success())
+  function disconnect() {
+    if (socket !== task) return
+    connected = false
+    socket = null
   }
+  task.onClose(disconnect)
+  task.onError(disconnect)
+  task.onMessage(event => {
+    if (socket === task) receiver(event.data)
+  })
 }
 
-function getMessages(reMsg) {
-  if (socketOpen) {
-    sotk.onMessage(onMessage => {
-      reMsg(onMessage.data);
-    })
-  }
+function sendMsg(message, success, fail) {
+  if (!connected || !socket) return fail()
+  socket.send({ data: JSON.stringify(message), success, fail })
 }
 
-module.exports.ws_connect = ws_connect;
-module.exports.sendMsg = sendMsg;
-module.exports.getMessages = getMessages;
+module.exports = { ws_connect, sendMsg }

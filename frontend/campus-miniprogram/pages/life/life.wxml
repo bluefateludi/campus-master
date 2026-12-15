@@ -1,110 +1,24 @@
-<!-- 在页面内添加对应的节点 -->
-<view class='cu-load load-modal' wx:if="{{loadModal}}">
-  <view class='gray-text'>加载中...</view>
-</view>
+<import src="./post.wxml" />
 <van-notify id="van-notify" />
-<view class="UCenter-bg qh-page">
-  <view class="qh-fab" bindtap="gotoadd">发布</view>
-  <image wx:if="{{userInfo.icon==null}}" src="/images/logo.png" class="png" mode="widthFix" style="height: 80px;width: 80px;margin-left: 25px;margin-top: 10px;"></image>
-	<image wx:else src="{{fileApi}}/media/picture/{{userInfo.icon}}"  class="cu-avatar round" mode="aspectFit"  style="height: 80px;width: 80px;margin-left: 25px;margin-top: 10px; background-color: #ccc0;"></image>
-  <view style="margin-left: 43px;" class="text-xl text-grey">{{userInfo.name}}
-    <text class="text-df"></text>
+<view class="ui-screen">
+  <view class="ui-header" style="padding-top:{{uiStatus}}px"><view class="ui-header-line" style="height:{{uiNav}}px">校园圈</view></view>
+  <view class="ui-tabs">
+    <view class="ui-tab {{index == 0 ? 'ui-tab-current' : ''}}" data-tab="0" bindtap="selectFeed">全部</view>
+    <view class="ui-tab {{index == 1 ? 'ui-tab-current' : ''}}" data-tab="1" bindtap="selectFeed">我的</view>
   </view>
-</view>
-<van-tabs animated color="darkGray" bind:change="onChange">
-  <van-tab title="朋友圈">
-    <view class="cu-card dynamic no-card" wx:for="{{dynamics}}" wx:key="{{index}}" style="margin-top: 1px;">
-      <view class="cu-item shadow">
-        <view class="cu-list menu-avatar">
-          <view class="cu-item">
-            <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
-						<view class="cu-avatar round lg"  wx:else 
-						style="background-image:url({{fileApi}}/media/picture/{{item.user.icon}});"></view>
-            <view class="content flex-sub">
-              <view>{{item.user.name}}</view>
-              <view class="text-gray text-sm flex justify-between">
-                {{item.createTime}}
-              </view>
-            </view>
-          </view>
-        </view>
-        <view class="text-content">
-          {{item.body}}
-        </view>
-        <view class="grid flex-sub padding-lr col-3 grid-square">
-          <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url({{fileApi}}/media/images/{{item}});" >
-          </view>
-        </view>
-        <view class="text-gray text-sm text-right padding">
-          <text wx:if="{{item.liked==0}}" class="cuIcon-appreciatefill margin-lr-xs"
-					bindtap="giveALike" data-item="{{item}}" data-index="{{index}}"
-					></text>
-					<text wx:else style="color: red;" class="cuIcon-appreciatefill margin-lr-xs"
-					bindtap="cancelLike" data-item="{{item}}" data-index="{{index}}"></text>
-					{{item.likes}}
-          <text class="cuIcon-messagefill margin-lr-xs" data-item="{{item}}" bindtap="gotoCommit"></text> {{item.comments}}
-        </view>
-      </view>
-    </view>
-  </van-tab>
-  <van-tab title="我的">
-    <view class="cu-card dynamic no-card" wx:for="{{mine}}" wx:key="{{index}}" style="margin-top: 1px;">
-      <view class="cu-item shadow">
-        <view class="cu-list menu-avatar">
-          <view class="cu-item">
-            <view class="cu-avatar round lg" wx:if="{{userInfo.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
-						<view class="cu-avatar round lg"  wx:else 
-						style="background-image:url({{fileApi}}/media/picture/{{userInfo.icon}});"></view>
-            <view class="content flex-sub">
-              <view>{{item.user.name}}</view>
-              <view class="text-gray text-sm flex justify-between">
-                {{item.createTime}}
-              </view>
-            </view>
-          </view>
-        </view>
-        <view class="text-content">
-          {{item.body}}
-        </view>
-        <view class="grid flex-sub padding-lr col-3 grid-square">
-          <view class="bg-img " style="background-image:url({{fileApi}}/media/images/{{item}});" wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}">
-          </view>
-        </view>
-
-        <view class="text-gray text-sm text-right padding">
-					<text class="margin-lr-xs" style="color: #39b54a;"
-				  bindtap="updateDynamic" data-item="{{item}}"
-					>修改</text> 
-          <text class="margin-lr-xs" style="color: #F43f3b;" bindtap="showModal" data-target="DialogModal"  data-id="{{item.id}}">删除</text> 
-					<text wx:if="{{item.liked==0}}" class="cuIcon-appreciatefill margin-lr-xs"
-					bindtap="giveALikeMine" data-item="{{item}}" data-index="{{index}}"
-					></text>
-					<text wx:else style="color: red;" class="cuIcon-appreciatefill margin-lr-xs"
-					bindtap="cancelLikeMine" data-item="{{item}}" data-index="{{index}}"></text> {{item.likes}}
-          <text class="cuIcon-messagefill margin-lr-xs" data-item="{{item}}" bindtap="gotoCommit"></text> {{item.comments}}
-        </view>
-      </view>
-    </view>
-  </van-tab>
-</van-tabs>
-<view style="height: 120rpx;"></view>
-<view class="cu-modal {{modalName=='DialogModal'?'show':''}}">
-  <view class="cu-dialog">
-    <view class="cu-bar bg-white justify-end">
-      <view class="content">删除动态</view>
-      <view class="action" bindtap="hideModal">
-        <text class="cuIcon-close text-red"></text>
-      </view>
-    </view>
-    <view class="padding-xl">
-     您确定要删除这条动态吗，删除的过程是不可逆的！
-    </view>
-    <view class="cu-bar bg-white justify-end">
-      <view class="action">
-        <button class="cu-btn line-green text-green" bindtap="hideModal">取消</button>
-        <button class="cu-btn bg-green margin-left" bindtap="deleteDynamic">确定</button>
-
-      </view>
-    </view>
+  <view class="ui-pane feed">
+    <block wx:for="{{index == 0 ? dynamics : mine}}" wx:for-index="position" wx:key="id">
+      <template is="post" data="{{item, position, own: index == 1, fileApi}}" />
+    </block>
+    <view class="ui-wait" wx:if="{{loadModal}}">正在加载动态…</view>
+    <view class="ui-empty" wx:if="{{!loadModal && !(index == 0 ? dynamics.length : mine.length)}}"><image src="/images/home/brand.png" />暂时没有动态，来分享校园生活吧</view>
   </view>
+  <view class="ui-compose" aria-role="button" aria-label="发布动态" bindtap="gotoadd" hover-class="ui-press"><image src="/images/ui/edit.png" /></view>
 </view>
+<van-popup show="{{modalName == 'DialogModal'}}" round position="bottom" bind:close="hideModal">
+  <view class="ui-sheet">
+    <view class="ui-head">删除这条动态？<text class="ui-link" bindtap="hideModal">取消</text></view>
+    <text class="ui-muted">删除后将无法恢复。</text>
+    <button class="ui-primary" bindtap="deleteDynamic">确认删除</button>
+  </view>
+</van-popup>

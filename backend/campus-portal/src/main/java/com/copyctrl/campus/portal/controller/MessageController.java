@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.copyctrl.campus.common.constant.RedisConstant;
 import com.copyctrl.campus.common.domain.Message;
 import com.copyctrl.campus.common.model.ApiResponse;
+import com.copyctrl.campus.portal.service.DemoInbox;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,8 @@ import java.util.Set;
 public class MessageController {
     @Autowired
     StringRedisTemplate redisTemplate;
+    @Autowired
+    DemoInbox demoInbox;
     // 先设计redis中的key值，是否持久化到mysql 如果持久化就设计新表。
     // 不作持久化，仅存入redis中，设置过期时间
     // 暂时不再做分页查询，过期时间倒是有个稍微好的处理方法，每次查询历史记录时把当前时间传进来，
@@ -28,6 +31,7 @@ public class MessageController {
     //删除（未读）聊天记录
     @DeleteMapping("/{userid}/{from}")
     public ApiResponse deleteNotRead(@PathVariable String userid, @PathVariable String from){
+        demoInbox.markRead(userid, from);
         Set<String> strings = redisTemplate.opsForZSet().range(RedisConstant.MESSAGE_USER_NOT_READ + userid, 0, -1);
         for (String string : strings) {
             Message message = JSONUtil.toBean(string, Message.class);

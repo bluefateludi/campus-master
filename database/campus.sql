@@ -18,6 +18,8 @@
 -- 建表后再执行 campus-seed.sql。图片在 seed-media，需复制到文件服务的 picture 与 images 目录。
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS camp_demo_inbox;
+DROP TABLE IF EXISTS camp_demo_contact;
 
 -- ----------------------------
 -- Table structure for camp_address

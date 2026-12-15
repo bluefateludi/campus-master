@@ -22,29 +22,17 @@ Page({
 	 */
 	onLoad(options) {
 		var json = options.dynamic;
-		var obj = JSON.parse(json)
+		var obj = JSON.parse(decodeURIComponent(json))
 		console.log(obj)
 		this.setData({
 			message: obj.body,
 			dyn:obj
 		})
-		//给图片加上前缀，组成fileList
-		let temp = []
-		let arrTemp=[]
-		let base_url = getApp().globalData.fileApi + '/media/images/'
-		obj.pic.forEach((item) => {
-			if(item.length>3){
-				arrTemp.push(item)
-				item = base_url + item
-				let index={url:''}
-				index.url=item
-				temp.push(index);
-			}
-		});
-		this.setData({
-			fileList:temp
-		})
-		console.log(this.data.fileList)
+		const names = (obj.pic || []).map(name => name.trim()).filter(Boolean)
+    this.setData({
+      newArr: names,
+      fileList: names.map(name => ({ url: app.globalData.fileApi + '/media/images/' + name }))
+    })
 	},
 	/**
 	 * 生命周期函数--监听页面显示
@@ -64,7 +52,7 @@ Page({
 				title: '文件大小不能超过 10M!',
 				icon: 'none'
 			})
-			callback(false);
+			return callback(false);
 		}
 		let name = file.url.substring(file.url.lastIndexOf("."));
 		if (name != '.png' && name != '.jpg') {
@@ -72,14 +60,14 @@ Page({
 				title: '图片必须是 .png 或 .jpg!',
 				icon: 'none'
 			})
-			callback(false);
+			return callback(false);
 		}
 		callback(true)
 	},
 	//点击删除图片
 	del(event) {
 		let id = event.detail.index //能获取到对应的下标
-		let newArr = this.data.newArr //这里引用 上传的数组 
+		let newArr = this.data.newArr //这里引用 上传的数组
 		let fileList = this.data.fileList //这里是前端页面展示的数组
 		app.request({
 			url: app.globalData.fileApi + '/dynamic',
@@ -134,44 +122,43 @@ Page({
 			fileList: this.data.fileList
 		})
 	},
-	submit() {
-		var obj=this.data.dyn
-		obj.boyd=this.data.message
-		obj.pic=this.data.newArr
-		var dynamic = JSON.stringify(obj)
-		app.request({
-			url: app.globalData.apiUrl + '/dynamic',
-			data: {
-				dynamic: dynamic
-			},
-			method: 'PUT',
-		}).then(res => {
-			if (res.statusCode == 200) {
-				Notify({
-          type: 'primary',
-          message: '发布成功'
-        })
-				setTimeout(() => {
-					// wx.navigateBack({
-					// 	delta: 1,
-					// 	success: function (e) {
-					// 		var page = getCurrentPages().pop();
-					// 		if (page == undefined || page == null) return;
-					// 		page.onLoad();
-					// 	}
-					// })
-					wx.navigateBack({
-						delta: 1,
-						success: function (e) {
-							var page = getCurrentPages().pop();
-							if (page == undefined || page == null) return;
-							page.onLoad()
-						}
-					}) //返回上一个页面更新数据
-				}, 1000);
-			} else {
-				Notify('服务错误，稍后重试');
-			}
-		})
-	}
+  submit() {
+    if (this.data.saving) return
+    const body = (this.data.message || '').trim()
+    const pic = this.data.newArr.filter(Boolean)
+    if (pic.length !== this.data.fileList.length) {
+      Notify('请等待图片上传完成，失败的图片请移除后重试')
+      return
+    }
+    if (!body && !pic.length) {
+      Notify('请填写文字或添加图片')
+      return
+    }
+    this.setData({ saving: true })
+    const dynamic = JSON.stringify({ id: this.data.dyn.id, body, pic })
+    return app.request({
+      url: app.globalData.apiUrl + '/dynamic',
+      data: { dynamic },
+      method: 'PUT'
+    }).then(res => {
+      if (res.statusCode !== 200 || !res.data || res.data.code !== 200) {
+        this.setData({ saving: false })
+        Notify((res.data && res.data.message) || '保存失败，请重试')
+        return
+      }
+      const pages = getCurrentPages()
+      const previous = pages[pages.length - 2]
+      if (previous && previous.route === 'pages/life/life') {
+        previous.setData({ index: 1 })
+        previous.scrollToLatest = true
+      }
+      wx.navigateBack({
+        delta: 1,
+        success: () => wx.showToast({ title: '修改成功' })
+      })
+    }).catch(() => {
+      this.setData({ saving: false })
+      Notify('网络异常，请稍后重试')
+    })
+  }
 })

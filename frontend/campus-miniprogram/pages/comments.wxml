@@ -1,0 +1,26 @@
+<view class="ui-card">
+  <view class="ui-head">
+    <text>评论 · {{comments.length || 0}}</text>
+    <text class="ui-action" bindtap="showPopup">写评论</text>
+  </view>
+  <view class="ui-comment" wx:for="{{comments}}" wx:key="id">
+    <navigator url="/pages/show/show?id={{item.userInfo.id}}"><image class="ui-avatar" mode="aspectFill" src="{{item.userInfo.icon ? fileApi + '/media/picture/' + item.userInfo.icon : '/images/ui/person.png'}}"  /></navigator>
+    <view class="ui-grow">
+      <view class="ui-between">
+        <text class="ui-bold ui-cut">{{item.userInfo.name || '校园用户'}}</text>
+        <text class="ui-link" bindtap="showPopup2" data-pid="{{item.id}}" data-puser="{{item.userInfo.id}}">回复</text>
+      </view>
+      <view class="ui-time">{{item.createTime}}</view>
+      <view class="ui-text" selectable>{{item.body}}</view>
+      <view class="ui-quote" wx:if="{{item.pid != null}}">{{item.puserInfo.name}} · {{item.pbody}}</view>
+    </view>
+  </view>
+  <view class="ui-muted" wx:if="{{!comments.length}}">还没有评论，来说两句吧</view>
+</view>
+<van-popup show="{{show}}" round position="bottom" bind:close="onClose">
+  <view class="ui-sheet">
+    <view class="ui-head">{{pid ? '回复评论' : '写评论'}}<text class="ui-link" bindtap="onClose">取消</text></view>
+    <textarea class="ui-sheet-input" model:value="{{message}}" placeholder="分享你的想法…" cursor-spacing="20" />
+    <button class="ui-primary" bindtap="commit">发送</button>
+  </view>
+</van-popup>

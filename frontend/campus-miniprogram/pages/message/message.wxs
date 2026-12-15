@@ -1,8 +1,4 @@
 function getindexOf(arr, id) {
-  return arr.indexOf(id.toString())==-1?false:true
+  return arr.indexOf(id.toString()) !== -1 || arr.indexOf(id) !== -1
 }
-function getLength(arr){
-  return arr;
-}
-module.exports.getindexOf = getindexOf;
-module.exports.getLength=getLength;
+module.exports = {getindexOf: getindexOf}

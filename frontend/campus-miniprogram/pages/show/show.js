@@ -3,7 +3,7 @@ import Notify from '@vant/weapp/notify/notify';
 const app = getApp()
 import Toast from '@vant/weapp/toast/toast';
 Page({
-  behaviors: [require('../../behaviors/media')],
+  behaviors: [require('../../behaviors/posts'), require('../../behaviors/media')],
 
   /**
    * 页面的初始数据
@@ -13,7 +13,7 @@ Page({
     id: '',
     user: {},
     offset: 0,
-    score: Date.parse(new Date()),
+    score: Number.MAX_SAFE_INTEGER,
     dynamics: [],
     count: {},
     followed: '',
@@ -33,8 +33,8 @@ Page({
   onShow() {
     var userid = wx.getStorageSync('user').id;
     this.setData({
-      score: Date.parse(new Date()),
-      userid: userid
+      score: Number.MAX_SAFE_INTEGER,
+      userid: userid, offset: 0, dynamics: []
     })
     //获取该id的用户信息
     app.request({
@@ -122,48 +122,33 @@ Page({
   },
   //关注、取关
   attention() {
-    var json = JSON.stringify({
-      userId: this.data.userid,
-      follow: this.data.id
-    })
-    console.log(json)
-    app.request({
-      url: app.globalData.apiUrl + "/follow/" + json,
-      method: 'POST',
-    }).then(res => {
-      if (res.statusCode == 200) {
-        this.setData({
-          followed: true
-        })
-        Toast('关注成功');
-      } else {
-				Notify('服务错误，退出重试');
-      }
-    })
+    this.changeFollow(true)
   },
   cencle() {
-    var json = JSON.stringify({
-      userId: this.data.userid,
-      follow: this.data.id
-    })
+    this.changeFollow(false)
+  },
+  changeFollow(followed) {
+    if (this.changingFollow) return
+    this.changingFollow = true
+    const params = JSON.stringify({ userId: this.data.userid, follow: this.data.id })
     app.request({
-      url: app.globalData.apiUrl + "/follow/" + json,
-      method: 'DELETE',
+      url: app.globalData.apiUrl + '/follow/' + encodeURIComponent(params),
+      method: followed ? 'POST' : 'DELETE'
     }).then(res => {
-      if (res.statusCode == 200) {
-        this.setData({
-          followed: false
-        })
-        Toast('取关成功');
-      } else {
-        Notify('服务错误，稍后重试');
-      }
+      if (res.statusCode !== 200 || res.data.code !== 200) throw new Error()
+      this.changingFollow = false
+      this.setData({ followed })
+      this.getCount()
+      Toast(followed ? '已关注，互相关注后可在消息页私聊' : '已取消关注')
+    }).catch(() => {
+      this.changingFollow = false
+      Notify('操作失败，请重试')
     })
-	},
+  },
 		//点赞
 		giveALike(item) {
-			var dynamic = item.target.dataset.item
-			var index = item.target.dataset.index
+			var dynamic = item.currentTarget.dataset.item
+			var index = item.currentTarget.dataset.index
 			app.request({
 				url: app.globalData.apiUrl + '/dynamic/dianzan/' + dynamic.id,
 				method: 'POST',
@@ -181,8 +166,8 @@ Page({
 		},
 		//取消赞
 		cancelLike(item) {
-			var dynamic = item.target.dataset.item
-			var index = item.target.dataset.index
+			var dynamic = item.currentTarget.dataset.item
+			var index = item.currentTarget.dataset.index
 			app.request({
 				url: app.globalData.apiUrl + '/dynamic/cancel/' + dynamic.id,
 				method: 'POST',
@@ -199,9 +184,9 @@ Page({
 			})
 		},
 		gotoCommit(item){
-			var dynamic = JSON.stringify(item.target.dataset.item)
+			var dynamic = JSON.stringify(item.currentTarget.dataset.item)
 			wx.navigateTo({
-				url: '/pages/life/comment/comment?dynamic='+dynamic,
+				url: '/pages/life/comment/comment?dynamic='+encodeURIComponent(dynamic),
 			})
 		}
 })

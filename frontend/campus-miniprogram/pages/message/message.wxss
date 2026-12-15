@@ -1,1 +1,8 @@
-/* pages/message/message.wxss */
+.contact-group { margin: 0 10rpx 0 0; }
+.online { width: 12rpx; height: 12rpx; border-radius: 50%; background: #bdc7d6; margin-right: 9rpx; }
+.online-now { background: #20bf96; }
+.msg-badge { margin-left: 12rpx; border-radius: 22rpx; background: #ff5666; color: #fff; min-width: 32rpx; padding: 0 8rpx; font-size: 20rpx; text-align: center; line-height: 32rpx; flex: none; }
+.ui-time { flex: none; }
+
+.friend-guide { margin-right: 10rpx; }
+.friend-guide .ui-muted { margin: 10rpx 0 20rpx; line-height: 1.6; }

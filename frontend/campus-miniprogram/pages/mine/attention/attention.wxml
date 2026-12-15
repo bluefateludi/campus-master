@@ -1,27 +1,19 @@
-<!--pages/mine/attention/attention.wxml-->
-<view class='cu-load load-modal' wx:if="{{loadModal}}">
-  <view class='gray-text'>加载中...</view>
-</view>
 <van-notify id="van-notify" />
-<cu-custom bgColor="bg-white" isBack="{{true}}">
-  <view slot="content">关注列表</view>
-</cu-custom>
-<view class="cu-list menu-avatar qh-people">
-    <view class="cu-item " wx:for="{{userList}}" wx:key="{{index}}">
-      <view class="cu-avatar radius lg" style="background-image:url({{fileApi}}/media/picture/{{item.icon}});background-color: #d2691e00;"
-			
-			></view>
-      <view class="content">
-        <view class="text-blue">
-          <text class="text-cut">{{item.name}}</text>
+<cu-custom bgColor="bg-white" isBack="{{true}}"><view slot="content">关注列表</view></cu-custom>
+<view class="ui-wait" wx:if="{{loadModal}}">加载中…</view>
+<view class="ui-pane">
+  <view class="ui-menu ui-card" wx:if="{{userList.length}}">
+    <view class="ui-list-row" wx:for="{{userList}}" wx:key="id">
+      <navigator class="ui-row ui-grow" url="/pages/show/show?id={{item.id}}" hover-class="ui-press">
+        <image class="ui-avatar" mode="aspectFill" src="{{item.icon ? fileApi + '/media/picture/' + item.icon : '/images/ui/person.png'}}"  />
+        <view class="ui-grow">
+          <view class="ui-bold ui-cut">{{item.name}}</view>
+          <view class="ui-time">等级 {{item.level || 1}}</view>
         </view>
-        <view class="text-gray text-sm flex">
-          <text class="text-cut">等级：{{item.level}}</text>
-        </view>
-      </view>
-      <view class="action">
-        <button class="cu-btn round line-red shadow sm" wx:if="{{item.id!=user.id}}" bindtap="cancel" data-id="{{item.id}}">取关</button>
-      </view>
+
+      </navigator>
+      <button class="ui-action ui-grey" wx:if="{{item.id!=user.id}}" bindtap="cancel" data-id="{{item.id}}">取消关注</button>
     </view>
+  </view>
+  <view class="ui-empty" wx:if="{{!loadModal && !userList.length}}"><image src="/images/home/brand.png" />暂无关注</view>
 </view>
-<view class="qh-empty" wx:if="{{!loadModal && (!userList || userList.length==0)}}">暂无关注</view>

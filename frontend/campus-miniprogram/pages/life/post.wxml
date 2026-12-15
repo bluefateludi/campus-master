@@ -1,0 +1,32 @@
+<template name="post">
+  <view class="ui-card ui-post">
+    <view class="ui-person">
+      <image class="ui-avatar" mode="aspectFill" src="{{item.user.icon ? fileApi + '/media/picture/' + item.user.icon : '/images/ui/person.png'}}" bindtap="openAuthor" data-id="{{item.user.id}}" />
+      <view class="ui-grow" bindtap="openAuthor" data-id="{{item.user.id}}">
+        <view class="ui-bold ui-cut">{{item.user.name || '校园用户'}}</view>
+        <view class="ui-time">{{item.createTime}}</view>
+      </view>
+      <view wx:if="{{own}}" class="ui-ops">
+        <text class="ui-action" bindtap="updateDynamic" data-item="{{item}}">修改</text>
+        <text class="ui-action ui-red" bindtap="showModal" data-target="DialogModal" data-id="{{item.id}}">删除</text>
+      </view>
+      <view wx:elif="{{!profile && item.user.id}}" class="ui-action" bindtap="openAuthor" data-id="{{item.user.id}}">看主页</view>
+    </view>
+    <view class="ui-post-body" selectable>{{item.body}}</view>
+    <view class="ui-gallery pics-{{item.pic.length}}" wx:if="{{item.pic[0]}}">
+      <image wx:for="{{item.pic}}" wx:for-item="photo" wx:key="*this" wx:if="{{photo}}"
+        src="{{fileApi}}/media/images/{{photo}}" mode="aspectFill" lazy-load
+        data-pics="{{item.pic}}" data-current="{{photo}}" bindtap="previewPhotos" />
+    </view>
+    <view class="ui-post-actions">
+      <view class="ui-row" wx:if="{{!detail}}" bindtap="gotoCommit" data-item="{{item}}">
+        <image src="/images/ui/reply.png" />{{item.comments || 0}}
+      </view>
+      <view class="ui-row" wx:else bindtap="showPopup"><image src="/images/ui/reply.png" />写评论</view>
+      <view class="ui-row {{item.liked ? 'ui-liked' : ''}}" bindtap="togglePostLike"
+        data-item="{{item}}" data-index="{{position}}" data-own="{{own}}">
+        <image src="/images/ui/{{item.liked ? 'liked' : 'heart'}}.png" />{{item.likes || 0}}
+      </view>
+    </view>
+  </view>
+</template>

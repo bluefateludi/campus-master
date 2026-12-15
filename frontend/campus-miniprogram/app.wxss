@@ -12,5 +12,4 @@
   box-sizing: border-box;
 } 
 @import "campus-theme.wxss";
-
-
+@import "campus-ui.wxss";

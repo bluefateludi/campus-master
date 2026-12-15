@@ -2,7 +2,7 @@
 const app = getApp()
 import Notify from '@vant/weapp/notify/notify';
 Page({
-  behaviors: [require('../../behaviors/media')],
+  behaviors: [require('../../behaviors/posts'), require('../../behaviors/media'), require('../../behaviors/section')],
 
 	/**
 	 * 页面的初始数据
@@ -10,177 +10,76 @@ Page({
 	data: {
 		dynamics: [],
 		mine: [],
-		userInfo: {},
 		//分页查询变量初始值
 		offset: 0,
-		score: Date.parse(new Date()),
+		score: null,
 		index: 0,
 		modalName:'',
     temp:'',
     loadModal:true
 	},
 
-	onLoad() {
-		// if (this.data.index == 0) {
-		// 	this.setData({
-		// 		dynamics: [],
-		// 		offset: 0,
-		// 		score: Date.parse(new Date()),
-		// 	}) //更新上一个页面列表数据为空
-		// 	this.getAllDynamicsByOffsetAndScore()
-		// } else {
-		// 	this.setData({
-		// 		mine: [],
-		// 		offset: 0,
-		// 		score: Date.parse(new Date()),
-		// 	})
-		// 	this.getMyDynamicsByOffsetAndScore()
-		// }
-	},
-	onShow() {
-		console.log('onshow执行了')
-		this.getTabBar().init();
-		//初始化，获取全部动态的第一页
-		if (this.data.index == 0) {
-			this.setData({
-				dynamics: [],
-				offset: 0,
-				score: Date.parse(new Date()),
-			}) //更新上一个页面列表数据为空
-			this.getAllDynamicsByOffsetAndScore()
-		} else {
-			this.setData({
-				mine: [],
-				offset: 0,
-				score: Date.parse(new Date()),
-			})
-			this.getMyDynamicsByOffsetAndScore()
-		}
-		this.setData({
-			userInfo: wx.getStorageSync('user')
-		})
-		var info = this.data.userInfo
-		if (info == null || info == '') {
-			console.log('未登录')
-			//调用接口获取用户基本信息，并保存在storage中去
-			app.request({
-				url: app.globalData.apiUrl + "/user/get",
-				method: 'GET',
-			}).then(res => {
-				if (res.statusCode == 200) {
-					wx.setStorageSync('user', res.data.data)
-					this.setData({
-						userInfo: wx.getStorageSync('user')
-					})
-				} else {
-					Notify('服务错误，稍后重试');
-				}
-			})
-		}
-	},
-	//下滑获取动态，注意判断当前页面,决定调用哪个方法
-	onReachBottom: function () {
-		if (this.data.score == null || '' || undefined) {
-			console.log('没有过呢更多啦')
-		} else {
-			if (this.data.index == 0) {
-				this.getAllDynamicsByOffsetAndScore()
-			} else {
-				this.getMyDynamicsByOffsetAndScore()
-			}
-		}
-	},
-	//根据时间获取所有动态
-	getAllDynamicsByOffsetAndScore() {
-		if (this.data.offset == null || '') {
-      console.log('没有过呢更多啦')
+  selectFeed(e) {
+    const index = Number(e.currentTarget.dataset.tab)
+    if (index !== this.data.index) this.reload(index)
+  },
+
+  onShow() {
+    this.getTabBar().init()
+    this.reload(this.data.index)
+    if (this.scrollToLatest) {
+      this.scrollToLatest = false
+      wx.pageScrollTo({ scrollTop: 0, duration: 0 })
+    }
+  },
+
+  reload(index) {
+    this.setData({ index, [index ? 'mine' : 'dynamics']: [], offset: 0, score: Number.MAX_SAFE_INTEGER })
+    return this.loadPosts()
+  },
+
+  onReachBottom() {
+    if (!this.data.loadModal && this.data.offset != null && this.data.score != null) {
+      return this.loadPosts()
+    }
+  },
+
+  loadPosts() {
+    const { index, offset, score } = this.data
+    const key = index ? 'mine' : 'dynamics'
+    const request = {}
+    this.activeRequest = request
+    this.setData({ loadModal: true })
+    return app.ensureSession().then(user => {
+      const path = index ? user.id + '/' + offset + '/' + score + '/' + user.id : 'all/' + offset + '/' + score
+      return app.request({ url: app.globalData.apiUrl + '/dynamic/' + path })
+    }).then(res => {
+      if (request !== this.activeRequest) return
+      if (res.statusCode !== 200 || res.data.code !== 200 || !res.data.data) throw new Error()
+      const page = res.data.data
       this.setData({
-        loadModal:false
+        [key]: this.data[key].concat(page.list || []),
+        offset: page.offset == null ? null : page.offset,
+        score: page.minTime == null ? null : page.minTime,
+        loadModal: false
       })
-		} else {
-			app.request({
-				url: app.globalData.apiUrl + '/dynamic/all/' + this.data.offset + '/' + this.data.score,
-				method: 'GET',
-			}).then(res => {
-				if (res.statusCode == 200) {
-					this.setData({
-						dynamics: res.data.data.list == null ? this.data.dynamics : this.data.dynamics.concat(res.data.data.list),
-						offset: res.data.data.offset,
-            score: res.data.data.minTime,
-            loadModal:false
-					})
-				} else {
-          this.setData({
-            loadModal:false
-          })
-					Notify('服务错误，稍后重试');
-				}
-			})
-		}
-	},
-	//根据时间获取所有动态
-	getMyDynamicsByOffsetAndScore() {
-		if (this.data.offset == null || '') {
-      console.log('没有过呢更多啦')
-      this.setData({
-        loadModal:false
-      })
-		} else {
-			app.request({
-				url: app.globalData.apiUrl + '/dynamic/' + this.data.userInfo.id + '/' + this.data.offset + '/' + this.data.score+'/'+this.data.userInfo.id,
-				method: 'GET',
-			}).then(res => {
-				if (res.statusCode == 200) {
-					this.setData({
-						mine: res.data.data.list == null ? this.data.mine : this.data.mine.concat(res.data.data.list),
-						offset: res.data.data.offset,
-            score: res.data.data.minTime,
-            loadModal:false
-					})
-					console.log('score为' + this.data.score)
-				} else {
-          this.setData({
-            loadModal:false
-          })
-					Notify('服务错误，稍后重试');
-				}
-			})
-		}
-	},
-	onChange(event) {
-		var name = event.detail.name
-		console.log(name)
-		if (name == 0) {
-			console.log('进入条件')
-			//切换到朋友圈做的逻辑
-			this.setData({
-				dynamics: [],
-				offset: 0,
-				score: Date.parse(new Date()),
-				index: 0
-			})
-			this.getAllDynamicsByOffsetAndScore()
-		} else {
-			//切换到我的做的逻辑
-			this.setData({
-				mine: [],
-				offset: 0,
-				score: Date.parse(new Date()),
-				index: 1
-			})
-			this.getMyDynamicsByOffsetAndScore()
-		}
-	},
+    }).catch(() => {
+      if (request !== this.activeRequest) return
+      this.setData({ loadModal: false })
+      Notify('动态加载失败，请稍后重试')
+    })
+  },
+
 	//跳转到新增界面
 	gotoadd() {
 		wx.navigateTo({
-			url: '/pages/life/add/add?index=' + this.data.index,
+			url: '/pages/life/add/add',
 		})
 	},
 	//点赞
 	giveALike(item) {
-		var dynamic = item.target.dataset.item
-		var index = item.target.dataset.index
+		var dynamic = item.currentTarget.dataset.item
+		var index = item.currentTarget.dataset.index
 		app.request({
 			url: app.globalData.apiUrl + '/dynamic/dianzan/' + dynamic.id,
 			method: 'POST',
@@ -198,8 +97,8 @@ Page({
 	},
 	//取消赞
 	cancelLike(item) {
-		var dynamic = item.target.dataset.item
-		var index = item.target.dataset.index
+		var dynamic = item.currentTarget.dataset.item
+		var index = item.currentTarget.dataset.index
 		app.request({
 			url: app.globalData.apiUrl + '/dynamic/cancel/' + dynamic.id,
 			method: 'POST',
@@ -217,8 +116,8 @@ Page({
 	},
 	//点赞（我的）
 	giveALikeMine(item) {
-		var dynamic = item.target.dataset.item
-		var index = item.target.dataset.index
+		var dynamic = item.currentTarget.dataset.item
+		var index = item.currentTarget.dataset.index
 		app.request({
 			url: app.globalData.apiUrl + '/dynamic/dianzan/' + dynamic.id,
 			method: 'POST',
@@ -236,8 +135,8 @@ Page({
 	},
 	//取消赞(我的)
 	cancelLikeMine(item) {
-		var dynamic = item.target.dataset.item
-		var index = item.target.dataset.index
+		var dynamic = item.currentTarget.dataset.item
+		var index = item.currentTarget.dataset.index
 		app.request({
 			url: app.globalData.apiUrl + '/dynamic/cancel/' + dynamic.id,
 			method: 'POST',
@@ -265,9 +164,9 @@ Page({
 	},
 	updateDynamic(item) {
 		//携带参数页面跳转
-		var dynamic = JSON.stringify(item.target.dataset.item)
+		var dynamic = JSON.stringify(item.currentTarget.dataset.item)
 		wx.navigateTo({
-			url: '/pages/life/update/update?dynamic=' + dynamic,
+			url: '/pages/life/update/update?dynamic=' + encodeURIComponent(dynamic),
 		})
 	},
 	deleteDynamic() {
@@ -298,9 +197,9 @@ Page({
     })
 	},
 	gotoCommit(item){
-		var dynamic = JSON.stringify(item.target.dataset.item)
+		var dynamic = JSON.stringify(item.currentTarget.dataset.item)
 		wx.navigateTo({
-			url: '/pages/life/comment/comment?dynamic='+dynamic,
+			url: '/pages/life/comment/comment?dynamic='+encodeURIComponent(dynamic),
 		})
 	}
 })

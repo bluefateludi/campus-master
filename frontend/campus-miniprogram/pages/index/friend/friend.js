@@ -62,7 +62,7 @@ Page({
     })
 	},
 	delete(e){
-		var id=e.target.dataset.id
+		var id=e.currentTarget.dataset.id
 		app.request({
       url: app.globalData.apiUrl + '/friend/'+id ,
       method: 'DELETE',
@@ -80,7 +80,7 @@ Page({
     })
 	},
 	gotoUpdate(e){
-		var question=JSON.stringify(e.target.dataset.question)
+		var question=JSON.stringify(e.currentTarget.dataset.question)
 		wx.navigateTo({
 			url: '/pages/index/friend/update/update?question='+question,
 		})

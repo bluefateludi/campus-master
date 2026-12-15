@@ -1,99 +1,30 @@
-<!--pages/show/show.wxml-->
-<view class='cu-load load-modal' wx:if="{{loadModal}}">
-  <view class='gray-text'>加载中...</view>
-</view>
+<import src="../life/post.wxml" />
 <van-notify id="van-notify" />
+<cu-custom bgColor="bg-white" isBack="{{true}}"><view slot="content">个人空间</view></cu-custom>
+<view class="ui-wait" wx:if="{{loadModal}}">加载中…</view>
 <van-toast id="van-toast" />
-<cu-custom bgColor="bg-white" isBack="{{true}}">
-  <view slot="content">主页</view>
-</cu-custom>
-<van-notify id="van-notify" />
-<view class="cu-card radius">
-  <view class="cu-item radius">
-    <view class="flex bg-gradual-white">
-      <view class="flex-sub  radius">
-        <view class="grid col-1">
-          <view class="padding-sm margin-top">
-            <view class="padding-top-xs">
-              <text class=" text-df padding">用户名：{{user.name}}</text>
-            </view>
-            <view class="padding-top">
-              <text class=" text-df padding">等级：{{user.level}}</text>
-            </view>
-            <view class="padding-top">
-              <text class="text-df padding" selectable>编号：{{user.id}}</text>
-            </view>
-            <view class="padding-top">
-
-            </view>
-          </view>
-        </view>
+<view class="ui-pane">
+  <view class="ui-card profile-panel">
+    <view class="ui-profile">
+      <image class="ui-profile-image" mode="aspectFill" src="{{user.icon ? fileApi + '/media/picture/' + user.icon : '/images/ui/person.png'}}"  />
+      <view class="ui-grow">
+        <view class="ui-profile-name ui-cut">{{user.name}}</view>
+        <view class="ui-profile-bio">Lv.{{user.level || 1}} · 编号 {{user.id}}</view>
       </view>
-      <view class="flex-sub  radius">
-        <view class="grid col-1">
-          <view class=" padding-sm">
-            <view wx:if="{{user.icon==null}}" class="image radius fr" style="width:90px;height:90px;">
-              <image src="/images/logo.png" class="radius" style="width:90px;height:90px"></image>
-            </view>
-            <view wx:else class="image radius fr" style="width:90px;height:90px;">
-              <image src="{{fileApi}}/media/picture/{{user.icon}}" class="radius" style="width:90px;height:90px"></image>
-            </view>
-          </view>
-          <view class="paddind-sm" wx:if="{{id!=userid}}">
-            <button wx:if="{{!followed}}" class="cu-btn round sm bg-green" style="margin-left:53%;margin-bottom: 8px" bindtap="attention">关注</button>
-            <button wx:else class="cu-btn round sm bg-red" style="margin-left: 53%;margin-bottom: 8px" bindtap="cencle">取关</button>
-          </view>
-        </view>
-      </view>
+      <block wx:if="{{id != userid}}">
+        <text wx:if="{{!followed}}" class="ui-action" bindtap="attention">＋ 关注</text>
+        <text wx:else class="ui-action ui-grey" bindtap="cencle">取消关注</text>
+      </block>
+    </view>
+    <view class="ui-stats">
+      <view class="ui-stat"><view class="ui-val">{{count.attention || 0}}</view>关注</view>
+      <view class="ui-stat"><view class="ui-val">{{count.follow || 0}}</view>粉丝</view>
+      <view class="ui-stat"><view class="ui-val">{{count.friend.length || 0}}</view>共同好友</view>
     </view>
   </view>
-</view>
-<view class="padding flex text-center text-grey bg-white">
-  <view class="flex flex-sub flex-direction solid-right">
-    <view class="text-xxl text-orange">{{count.attention}}</view>
-    <view class="margin-top-sm">
-      <text class="cuIcon-attentionfill" url="/pages/mine/attention/attention"></text> 关注
-    </view>
-  </view>
-  <view class="flex flex-sub flex-direction solid-right">
-    <view class="text-xxl text-blue">{{count.follow}}</view>
-    <view class="margin-top-sm">
-      <text class="cuIcon-favorfill"></text> 粉丝
-    </view>
-  </view>
-  <view class="flex flex-sub flex-direction">
-    <view class="text-xxl text-green">{{count.friend.length}}</view>
-    <view class="margin-top-sm">
-      <text class="cuIcon-fork"></text> 共同好友
-    </view>
-  </view>
-</view>
-<view class="cu-card dynamic no-card" wx:for="{{dynamics}}" wx:key="{{index}}" style="margin-top: 1px;">
-  <view class="cu-item shadow">
-    <view class="cu-list menu-avatar">
-      <view class="cu-item">
-        <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
-        <view class="cu-avatar round lg" wx:else style="background-image:url({{fileApi}}/media/picture/{{item.user.icon}});"></view>
-        <view class="content flex-sub">
-          <view>{{item.user.name}}</view>
-          <view class="text-gray text-sm flex justify-between">
-            {{item.createTime}}
-          </view>
-        </view>
-      </view>
-    </view>
-    <view class="text-content">
-      {{item.body}}
-    </view>
-    <view class="grid flex-sub padding-lr col-3 grid-square">
-      <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url({{fileApi}}/media/images/{{item}});">
-      </view>
-    </view>
-    <view class="text-gray text-sm text-right padding">
-      <text wx:if="{{item.liked==0}}" class="cuIcon-appreciatefill margin-lr-xs" bindtap="giveALike" data-item="{{item}}" data-index="{{index}}"></text>
-      <text wx:else style="color: red;" class="cuIcon-appreciatefill margin-lr-xs" bindtap="cancelLike" data-item="{{item}}" data-index="{{index}}"></text>
-      {{item.likes}}
-      <text class="cuIcon-messagefill margin-lr-xs" data-item="{{item}}" bindtap="gotoCommit"></text> {{item.comments}}
-    </view>
-  </view>
+  <view class="ui-head ui-gap">校园动态</view>
+  <block wx:for="{{dynamics}}" wx:key="id">
+    <template is="post" data="{{item, position: index, profile: true, fileApi}}" />
+  </block>
+  <view class="ui-empty" wx:if="{{!loadModal && !dynamics.length}}"><image src="/images/home/brand.png" />还没有发布动态</view>
 </view>

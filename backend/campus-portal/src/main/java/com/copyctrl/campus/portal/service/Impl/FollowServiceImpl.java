@@ -51,32 +51,32 @@ public class FollowServiceImpl implements FollowService {
 
     @Override
     public List<User> findAllFollowers(Integer id) {
-        Set members = stringRedisTemplate.opsForSet().members(RedisConstant.USER_IS_FOLLOWED + id);
-        List openids = (List) stringRedisTemplate.opsForHash()
-                .multiGet(RedisConstant.ID_OPENID, members)
-                .stream()
-                .map(openid -> RedisConstant.USER_KEY+openid.toString()).collect(Collectors.toList());
-        return getUsersBykeys(openids);
+        return contacts(RedisConstant.USER_IS_FOLLOWED, id);
     }
 
     @Override
     public List<User> findAllAttentions(Integer id) {
-        Set members = stringRedisTemplate.opsForSet().members(RedisConstant.USER_FOLLOW + id);
-        List openids = (List) stringRedisTemplate.opsForHash()
-                .multiGet(RedisConstant.ID_OPENID, members)
-                .stream()
-                .map(openid -> RedisConstant.USER_KEY+openid.toString()).collect(Collectors.toList());
-        return getUsersBykeys(openids);
+        return contacts(RedisConstant.USER_FOLLOW, id);
     }
 
     @Override
     public List<User> findAllFriends(Integer id) {
-        Set members = stringRedisTemplate.opsForSet().members(RedisConstant.USER_FRIEND + id);
-        List openids = (List) stringRedisTemplate.opsForHash()
-                .multiGet(RedisConstant.ID_OPENID, members)
-                .stream()
-                .map(openid -> RedisConstant.USER_KEY+openid.toString()).collect(Collectors.toList());
-        return getUsersBykeys(openids);
+        return contacts(RedisConstant.USER_FRIEND, id);
+    }
+
+    private List<User> contacts(String prefix, Integer id) {
+        Set<String> members = stringRedisTemplate.opsForSet().members(prefix + id);
+        if (members == null || members.isEmpty()) return Collections.emptyList();
+        members.remove(id.toString());
+        if (members.isEmpty()) return Collections.emptyList();
+        List<String> keys = stringRedisTemplate.<String, String>opsForHash()
+                .multiGet(RedisConstant.ID_OPENID, members).stream()
+                .filter(Objects::nonNull).map(openid -> RedisConstant.USER_KEY + openid)
+                .collect(Collectors.toList());
+        if (keys.isEmpty()) return Collections.emptyList();
+        return stringRedisTemplate.opsForValue().multiGet(keys).stream()
+                .filter(Objects::nonNull).map(json -> JSONUtil.toBean(json, User.class))
+                .collect(Collectors.toList());
     }
 
     /**
@@ -114,15 +114,5 @@ public class FollowServiceImpl implements FollowService {
             stringRedisTemplate.opsForSet().remove(RedisConstant.USER_FRIEND+userId,followId.toString());
             stringRedisTemplate.opsForSet().remove(RedisConstant.USER_FRIEND+followId,userId.toString());
         }
-    }
-
-    public List<User> getUsersBykeys(List openids){
-        List<User> users=new ArrayList<>();
-        List<String> jsons = stringRedisTemplate.opsForValue().multiGet(openids);
-        for (String json : jsons) {
-            User user = JSONUtil.toBean(json, User.class);
-            users.add(user);
-        }
-        return users;
     }
 }

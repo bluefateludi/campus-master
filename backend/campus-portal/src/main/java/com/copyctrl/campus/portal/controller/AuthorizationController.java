@@ -8,6 +8,7 @@ import com.copyctrl.campus.common.constant.RedisConstant;
 import com.copyctrl.campus.common.constant.UtilConstant;
 import com.copyctrl.campus.common.model.ApiResponse;
 import com.copyctrl.campus.portal.service.UserService;
+import com.copyctrl.campus.portal.service.DemoInbox;
 import com.copyctrl.model.CampUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,6 +42,9 @@ public class AuthorizationController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private DemoInbox demoInbox;
 
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
@@ -93,12 +97,6 @@ public class AuthorizationController {
                     if (i == 1) {
                         //新增成功，添加到redis中,返回token
                         stringRedisTemplate.opsForValue().set(RedisConstant.USER_KEY + openid, JSONUtil.toJsonStr(user));
-                        //把自己加入粉丝列表
-                        stringRedisTemplate.opsForSet().add(RedisConstant.USER_IS_FOLLOWED+user.getId(),user.getId().toString());
-                        //把自己加入关注列表
-                        stringRedisTemplate.opsForSet().add(RedisConstant.USER_FOLLOW+user.getId(),user.getId().toString());
-                        //把自己加入好友列表
-                        stringRedisTemplate.opsForSet().add(RedisConstant.USER_FRIEND+user.getId(),user.getId().toString());
                         //把id-openid映射加入redis中
                         stringRedisTemplate.opsForHash().put(RedisConstant.ID_OPENID,user.getId().toString(),openid);
                         resp = ApiResponse.ofSuccess(token);
@@ -110,13 +108,9 @@ public class AuthorizationController {
                     //数据库中已有用户，把用户信息更新到redis中，返回token（这种情况一般是服务器端版本更新redis清空）
                     stringRedisTemplate.opsForValue().set(RedisConstant.USER_KEY + openid, JSONUtil.toJsonStr(user));
                     stringRedisTemplate.opsForHash().put(RedisConstant.ID_OPENID,user.getId().toString(),openid);
-                    stringRedisTemplate.opsForSet().add(RedisConstant.USER_IS_FOLLOWED+user.getId(),user.getId().toString());
-                    //把自己加入关注列表
-                    stringRedisTemplate.opsForSet().add(RedisConstant.USER_FOLLOW+user.getId(),user.getId().toString());
-                    //把自己加入好友列表
-                    stringRedisTemplate.opsForSet().add(RedisConstant.USER_FRIEND+user.getId(),user.getId().toString());
                     resp = ApiResponse.ofSuccess(token);
                 }
+                if (user.getId() != null) demoInbox.onLogin(user);
             }else {
                 //从redis中正常查到用户信息，小程序使用code登录有效，换取token给小程序端，正常返回token
                 resp = ApiResponse.ofSuccess(token);

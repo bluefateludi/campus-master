@@ -1,23 +1,14 @@
-<!--pages/life/add/add.wxml-->
-<cu-custom bgColor="bg-white" isBack="{{true}}">
-  <view slot="content">修改动态</view>
-</cu-custom>
 <van-notify id="van-notify" />
-<form bindsubmit="submit">
-  <van-field
-    model:value="{{ message }}"
-    label="动态"
-    type="textarea"
-    placeholder="请输入内容"
-    autosize
-    title-width="4em"
-    border="{{ false }}"
-  />
-  <view class="cu-form-group">
-    <view class="title">插图</view>
-    <van-uploader file-list="{{ fileList }}" max-count="9" use-before-read bind:before-read="beforeRead" bind:after-read="afterRead" bind:delete="del" />
+<cu-custom bgColor="bg-white" isBack="{{true}}"><view slot="content">编辑动态</view></cu-custom>
+<form class="ui-pane ui-form" bindsubmit="submit">
+  <view class="ui-card">
+    <view class="ui-label">分享校园生活</view>
+    <view class="ui-field-wrap">
+      <van-field model:value="{{message}}" type="textarea" placeholder="记录今天的新鲜事…" autosize rows="4" border="{{false}}" />
+    </view>
+    <view class="ui-label">配图（选填）</view>
+    <van-uploader file-list="{{fileList}}" max-count="{{9}}" preview-size="80"
+      use-before-read bind:before-read="beforeRead" bind:after-read="afterRead" bind:delete="del" />
   </view>
-  <view class="padding flex flex-direction">
-    <button class="cu-btn bg-black margin-tb-sm lg" role="button" form-type="submit">确认修改</button>
-  </view>
+  <button class="ui-primary" hover-class="ui-press" form-type="submit" loading="{{saving}}" disabled="{{saving}}">保存修改</button>
 </form>

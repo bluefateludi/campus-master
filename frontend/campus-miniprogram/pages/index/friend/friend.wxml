@@ -1,92 +1,36 @@
-<!--pages/index/friend/friend.wxml-->
-<view class='cu-load load-modal' wx:if="{{loadModel}}">
-  <!-- <view class='cuIcon-emojifill text-orange'></view> -->
-  <view class='gray-text'>加载中...</view>
-</view>
+<template name="topic">
+  <view class="ui-pane">
+    <view class="ui-card" wx:for="{{rows}}" wx:key="id">
+      <view class="ui-person">
+        <image class="ui-avatar" mode="aspectFill" src="{{item.user.icon ? fileApi + '/media/picture/' + item.user.icon : '/images/ui/person.png'}}" bindtap="gotoShow" data-id="{{item.user.id}}" />
+        <view class="ui-grow">
+          <view class="ui-bold ui-cut">{{item.user.name || '校园用户'}}</view>
+          <view class="ui-time">{{item.time}}</view>
+        </view>
+        <text class="ui-action" data-id="{{item.user.id}}" bindtap="gotoShow">看主页</text>
+      </view>
+      <view class="ui-gap" >
+
+        <view class="ui-text">{{item.body}}</view>
+      </view>
+      <view class="ui-ops ui-gap" wx:if="{{own}}">
+        <block wx:if="{{own}}">
+          <text class="ui-action ui-grey" bindtap="gotoUpdate" data-question="{{item}}">修改</text>
+          <text class="ui-action ui-red" bindtap="delete" data-id="{{item.id}}">删除</text>
+        </block>
+
+      </view>
+    </view>
+    <view class="ui-empty" wx:if="{{!loading && !rows.length}}"><image src="/images/home/brand.png" />暂时没有帖子</view>
+  </view>
+</template>
 <van-notify id="van-notify" />
-<cu-custom bgColor="bg-white" isBack="{{true}}">
-	<view slot="backText">返回</view>
-	<view slot="content">
-  <text>交友广场</text>
-  </view>
-</cu-custom>
-<van-tabs animated color="#2871FA">
-	<van-tab title="所有帖子">
-    <view class="cu-bar bg-white solid-bottom ">
-    <view class="action">
-      <text class="cuIcon-title text-orange "></text> 求友帖子
-    </view>
-  </view>
-		<view class="cu-card dynamic no-card" wx:for="{{all}}" wx:key="{{index}}" style="margin-top: 1px;">
-      <view class="cu-item shadow">
-        <view class="cu-list menu-avatar">
-          <view class="cu-item">
-            <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(/images/avatar.png);" bindtap="gotoShow" data-id="{{item.user.id}}"></view>
-						<view class="cu-avatar round lg"  wx:else 
-						style="background-image:url({{fileApi}}/media/picture/{{item.user.icon}});" bindtap="gotoShow" data-id="{{item.user.id}}"></view>
-            <view class="content flex-sub">
-              <view>{{item.user.name}}</view>
-              <view class="text-gray text-sm flex justify-between">
-                {{item.time}}
-              </view>
-            </view>
-          </view>
-        </view>
-        <view class="text-content">
-          {{item.body}}
-        </view>
-        <view class="grid flex-sub padding-lr col-3 grid-square">
-          <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url({{fileApi}}/media/images/{{item}});" >
-          </view>
-        </view>
-        <view class="text-gray text-sm text-right padding">
-        </view>
-      </view>
-    </view>
-		<view class="qh-empty" wx:if="{{!loadModel && (!all || all.length==0)}}">暂无帖子</view>
-		<view style="height: 120rpx;"></view>
-	</van-tab>
-  <van-tab title="我的">
-  <view class="cu-bar bg-white solid-bottom">
-    <view class="action">
-      <text class="cuIcon-title text-blue "></text> 我发布的
-    </view>
-    <view class="action">
-      <button class="cu-btn bg-blue shadow" bindtap="gotoadd" >发布</button>
-    </view>
-  </view>
-	<view class="cu-card dynamic no-card" wx:for="{{mine}}" wx:key="{{index}}" style="margin-top: 1px;">
-      <view class="cu-item shadow">
-        <view class="cu-list menu-avatar">
-          <view class="cu-item">
-            <view class="cu-avatar round lg" wx:if="{{item.user.icon==null}}" style="background-image:url(/images/avatar.png);"></view>
-						<view class="cu-avatar round lg"  wx:else 
-						style="background-image:url({{fileApi}}/media/picture/{{item.user.icon}});"></view>
-            <view class="content flex-sub">
-              <view>{{item.user.name}}</view>
-              <view class="text-gray text-sm flex justify-between">
-                {{item.time}}
-              </view>
-            </view>
-          </view>
-        </view>
-        <view class="text-content">
-          {{item.body}}
-        </view>
-        <view class="grid flex-sub padding-lr col-3 grid-square">
-          <view class="bg-img " wx:for="{{item.pic}}" wx:key="{{index}}" wx:if="{{item.length>1}}" style="background-image:url({{fileApi}}/media/images/{{item}});" >
-          </view>
-        </view>
-        <view class="text-gray text-sm text-right padding">
-					<text class="margin-lr-xs" style="color: #39b54a;"
-				  bindtap="gotoUpdate" data-question="{{item}}"
-					>修改</text> 
-          <text class="margin-lr-xs" style="color: #F43f3b;" bindtap="delete"  data-id="{{item.id}}">删除</text> 
-					<text class="cuIcon-messagefill margin-lr-xs" data-item="{{item}}" bindtap="gotoans"></text>
-        </view>
-      </view>
-    </view>
-		<view class="qh-empty" wx:if="{{!loadModel && (!mine || mine.length==0)}}">还没有发布</view>
-		<view style="height: 120rpx;"></view>
-  </van-tab>
-</van-tabs>
+<cu-custom bgColor="bg-white" isBack="{{true}}"><view slot="content">交友广场</view></cu-custom>
+<view class="ui-wait" wx:if="{{loadModel}}">加载中…</view>
+<view class="ui-with-fab">
+  <van-tabs color="#2871fa">
+    <van-tab title="全部帖子"><template is="topic" data="{{rows: all, fileApi, loading: loadModel}}" /></van-tab>
+    <van-tab title="我发布的"><template is="topic" data="{{rows: mine, own: true, fileApi, loading: loadModel}}" /></van-tab>
+  </van-tabs>
+</view>
+<view class="ui-compose" aria-role="button" aria-label="发布交友帖" bindtap="gotoadd" hover-class="ui-press"><image src="/images/ui/edit.png" /></view>

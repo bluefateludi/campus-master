@@ -1,48 +1,26 @@
 <wxs src="./timeago.wxs" module="timeago" />
 <van-notify id="van-notify" />
-<!-- <cu-custom bgColor="bg-white" bindtap="setTemp" isBack="{{true}}">
-	<view slot="backText">返回</view>
-	<view slot="content">{{friend.name}}</view>
-</cu-custom> -->
-<van-nav-bar fixed="{{true}}" title="{{friend.name}}" left-arrow bind:click-left="onClickLeft" custom-style="background-color:#ffffff"/>
-<view class="cu-chat" style="margin-top: 20%;" id="chatBody">
-  <view wx:if="{{seemore}}"  class="padding-lr padding text-center ">
-    <text class="text-grey" bindtap="gethistory">点击查看历史聊天记录</text>
-  </view>
-  <view wx:if="{{loading}}" >
-    <van-loading style="margin-left: 45%" vertical  color="#1989fa"></van-loading>
-  </view>
-  <view wx:for="{{messages}}" wx:key="{{index}}">
-    <view class="cu-item self" wx:if="{{item.fromId==user.id}}">
-      <view class="main">
-        <view class="content bg-green shadow">
-          <text>{{item.message}}</text>
-        </view>
-      </view>
-      <view class="cu-avatar radius" style="background-image:url({{fileApi}}/media/picture/{{user.icon}}); background-color: #ccc0" bindtap="gotoShow" data-id="{{user.id}}"></view>
-      <view class="date">{{timeago.formatDate(item.time)}}</view>
-    </view>
-    <view class="cu-item" wx:else>
-      <view class="cu-avatar radius" style="background-image:url({{fileApi}}/media/picture/{{friend.icon}});  background-color: #ccc0" bindtap="gotoShow" data-id="{{friend.id}}"></view>
-      <view class="main">
-        <view class="content shadow">
-          <text>{{item.message}}</text>
-        </view>
-      </view>
-      <view class="date "> {{timeago.formatDate(item.time)}}</view>
+<van-nav-bar fixed placeholder title="{{friend.name}}" left-arrow bind:click-left="onClickLeft" />
+<view class="chat-stream" id="chatBody">
+  <view wx:if="{{retry}}" class="ui-wait ui-link" bindtap="gethistory">历史消息加载失败，点击重试</view>
+  <view wx:if="{{loading}}" class="ui-wait">加载中…</view>
+  <view wx:for="{{messages}}" wx:key="time" class="chat-item">
+    <view class="ui-time">{{timeago.formatDate(item.time)}}</view>
+    <view class="chat-entry {{item.fromId == user.id ? 'chat-self' : ''}}">
+      <block wx:if="{{item.fromId == user.id}}">
+        <image class="ui-avatar" mode="aspectFill" src="{{user.icon ? fileApi + '/media/picture/' + user.icon : '/images/ui/person.png'}}" bindtap="gotoShow" data-id="{{user.id}}" />
+      </block>
+      <block wx:else>
+        <image class="ui-avatar" mode="aspectFill" src="{{friend.icon ? fileApi + '/media/picture/' + friend.icon : '/images/ui/person.png'}}" bindtap="gotoShow" data-id="{{friend.id}}" />
+      </block>
+      <text class="chat-bubble" selectable>{{item.message}}</text>
     </view>
   </view>
-  <view style="height: 120rpx;"></view>
 </view>
-<form bindsubmit="send">
-  <view class="cu-bar foot input cur" style="bottom:0px">
-    <view class="action">
-      <text class="cuIcon-flyfill text-grey"></text>
-    </view>
-    <textarea bindfocus="InputFocus" bindblur="InputBlur" adjust-position="{{false}}" focus="{{false}}" maxlength="300" cursor-spacing="10" value="{{sendmessage}}" auto-height="{{true}}"></textarea>
-    <view class="action" style="margin-right: 5px;">
-      <text class="cuIcon-mail text-grey"></text>
-    </view>
-    <button class="cu-btn bg-blue shadow" form-type="submit">发送</button>
+<form bindsubmit="send" class="chat-dock">
+  <view class="chat-compose">
+    <textarea class="chat-input" bindinput="updateMessage" maxlength="300"
+      value="{{sendmessage}}" cursor-spacing="18" auto-height placeholder="发消息…" />
+    <button class="ui-action ui-solid" form-type="submit">发送</button>
   </view>
 </form>
